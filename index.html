@@ -188,8 +188,8 @@
       // Automated calculation: Income + Expenses = Total Sales
       const totalSales = netIncome + totalExpenses;
       const netOperatingProfit = netIncome - totalExpenses;
-      // Cash handed over to drawer = Physical cash earned minus shift expenses
-      const netCashDrawer = cashIncome - totalExpenses;
+      // Cash handed in equals physical cash in hand (staff already deducted expenses manually)
+      const netCashDrawer = cashIncome;
 
       return {
         mpesaIncome,
@@ -347,11 +347,11 @@
         `Co-Worker(s): ${shift.coWorkers || 'N/A'}`,
         `--------------------------------`,
         `M-Pesa Sales: ${formatKES(t.mpesaIncome)}`,
-        `Physical Cash Earned: ${formatKES(t.cashIncome)}`,
+        `Physical Cash In Hand: ${formatKES(t.cashIncome)}`,
         `Net Meal Income: ${formatKES(t.netIncome)}`,
-        `Shift Expenses (Cash): ${formatKES(t.totalExpenses)}`,
+        `Shift Expenses (Deducted): ${formatKES(t.totalExpenses)}`,
         `*Total Sales (Income + Exp): ${formatKES(t.totalSales)}*`,
-        `*Cash Handed to Drawer (Cash - Exp): ${formatKES(t.netCashDrawer)}*`,
+        `*Cash Handed In (Physical Cash): ${formatKES(t.netCashDrawer)}*`,
         `--------------------------------`,
         `Lock Hash: ${shift.hash}`
       ].join('\n');
@@ -906,11 +906,11 @@
             <div class="flex justify-between"><span class="text-slate-500">Co-Worker(s) on Duty:</span><span class="font-bold text-slate-900">${draftShift.coWorkers}</span></div>
             <hr class="border-slate-200" />
             <div class="flex justify-between"><span class="text-slate-500">M-Pesa Collections:</span><span class="font-bold text-emerald-700">${formatKES(totals.mpesaIncome)}</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">Physical Cash Earned:</span><span class="font-bold text-emerald-700">${formatKES(totals.cashIncome)}</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">Total Shift Expenses (Paid in Cash):</span><span class="font-bold text-rose-600">${formatKES(totals.totalExpenses)}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Physical Cash In Hand:</span><span class="font-bold text-emerald-700">${formatKES(totals.cashIncome)}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Total Shift Expenses (Already Deducted):</span><span class="font-bold text-rose-600">${formatKES(totals.totalExpenses)}</span></div>
             <hr class="border-slate-200" />
             <div class="flex justify-between text-sm"><span class="font-bold text-navy-900">TOTAL SALES (Inc + Exp):</span><span class="font-extrabold text-amber-600">${formatKES(totals.totalSales)}</span></div>
-            <div class="flex justify-between text-xs"><span class="text-slate-600">Cash Handed to Drawer (Cash − Exp):</span><span class="font-bold text-slate-900">${formatKES(totals.netCashDrawer)}</span></div>
+            <div class="flex justify-between text-xs"><span class="text-slate-600">Cash Handed In (Physical Cash):</span><span class="font-bold text-slate-900">${formatKES(totals.netCashDrawer)}</span></div>
           </div>
         `,
         confirmText: 'Lock & Submit Permanently',
@@ -1321,9 +1321,9 @@
                   </div>
 
                   <div class="p-4 rounded-xl bg-navy-800/90 border border-slate-700">
-                    <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Cash Handed to Drawer</p>
+                    <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Cash Handed In</p>
                     <p id="live-cash-drawer" class="text-xl font-extrabold font-mono text-sky-300 mt-1">${formatKES(totals.netCashDrawer)}</p>
-                    <p class="text-[11px] text-slate-400 mt-0.5 font-mono">Cash Earned − Expenses</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5 font-mono">Equals Physical Cash in hand</p>
                   </div>
                 </div>
 
@@ -1386,9 +1386,9 @@
                         </div>
                         <div class="p-5 grid grid-cols-2 sm:grid-cols-5 gap-4 text-xs">
                           <div><span class="text-slate-400 block">M-Pesa Income</span><strong class="font-mono text-emerald-700 text-sm">${formatKES(t.mpesaIncome)}</strong></div>
-                          <div><span class="text-slate-400 block">Physical Cash Earned</span><strong class="font-mono text-amber-700 text-sm">${formatKES(t.cashIncome)}</strong></div>
+                          <div><span class="text-slate-400 block">Physical Cash In Hand</span><strong class="font-mono text-amber-700 text-sm">${formatKES(t.cashIncome)}</strong></div>
                           <div><span class="text-slate-400 block">Shift Expenses</span><strong class="font-mono text-rose-600 text-sm">${formatKES(t.totalExpenses)}</strong></div>
-                          <div><span class="text-slate-400 block">Cash Handed to Drawer</span><strong class="font-mono text-sky-700 text-sm">${formatKES(t.netCashDrawer)}</strong></div>
+                          <div><span class="text-slate-400 block">Cash Handed In</span><strong class="font-mono text-sky-700 text-sm">${formatKES(t.netCashDrawer)}</strong></div>
                           <div>
                             <span class="text-slate-400 block">Admin Verification</span>
                             ${s.status === 'Confirmed'
@@ -2061,9 +2061,9 @@
                         <div class="px-6 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-4 text-xs font-mono">
                           <div class="flex flex-wrap gap-5">
                             <span>M-Pesa: <strong class="text-emerald-400">${formatKES(t.mpesaIncome)}</strong></span>
-                            <span>Physical Cash Earned: <strong class="text-amber-400">${formatKES(t.cashIncome)}</strong></span>
+                            <span>Physical Cash In Hand: <strong class="text-amber-400">${formatKES(t.cashIncome)}</strong></span>
                             <span>Expenses: <strong class="text-rose-400">${formatKES(t.totalExpenses)}</strong></span>
-                            <span>Cash Handed to Drawer (Cash − Exp): <strong class="text-sky-300">${formatKES(t.netCashDrawer)}</strong></span>
+                            <span>Cash Handed In (Physical Cash): <strong class="text-sky-300">${formatKES(t.netCashDrawer)}</strong></span>
                           </div>
                           <div>
                             <span class="text-slate-400">Total Sales (Inc + Exp): </span>
