@@ -109,20 +109,24 @@
     // =========================================================================
     const BOSS_DEFAULT_PHONE = '0723451347';
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'tons-hotel-juja';
+    const savedLocalFirebase = localStorage.getItem('tons_hotel_fb_config');
     const firebaseConfig = typeof __firebase_config !== 'undefined'
       ? JSON.parse(__firebase_config)
-      : {
-          // Paste your new Firebase project config keys here before deploying to GitHub
-          apiKey: "",
-          authDomain: "",
-          projectId: ""
-        };
+      : savedLocalFirebase
+        ? JSON.parse(savedLocalFirebase)
+        : {
+            // Paste your Firebase Web App config keys here before pushing to GitHub:
+            apiKey: "",
+            authDomain: "",
+            projectId: ""
+          };
 
     let app = null;
     let db = null;
     let auth = null;
     let fbUser = null;
     let cloudConnected = false;
+    let cloudErrorMsg = '';
 
     function getRelativeDate(offsetDays) {
       const d = new Date();
@@ -184,10 +188,10 @@
       const totalExpenses = (shift.expenses || [])
         .reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
 
-      // Hotel formula: Automated calculation of income + expenses = Total sales
+      // Automated calculation: Income + Expenses = Total Sales
       const totalSales = netIncome + totalExpenses;
       const netOperatingProfit = netIncome - totalExpenses;
-      // Cash handed over to drawer = Physical cash earned minus expenses paid in cash
+      // Cash handed over to drawer = Physical cash earned minus shift expenses
       const netCashDrawer = cashIncome - totalExpenses;
 
       return {
@@ -201,22 +205,26 @@
       };
     }
 
-    let state = {
-      currentUser: null,
-      activeTab: 'shift-entry',
-      adminDateFilter: TODAY,
-      adminShiftFilter: 'ALL',
-      analyticsPeriod: 'weekly',
-      selectedSelfWorker: '',
-      bossPhone: BOSS_DEFAULT_PHONE,
-      employees: [],
-      shifts: [],
-      leaves: [],
-      complaints: [],
-      auditLogs: []
-    };
+    function getCleanInitialState() {
+      return {
+        currentUser: null,
+        activeTab: 'shift-entry',
+        adminDateFilter: TODAY,
+        adminShiftFilter: 'ALL',
+        analyticsPeriod: 'weekly',
+        selectedSelfWorker: '',
+        bossPhone: BOSS_DEFAULT_PHONE,
+        employees: [],
+        shifts: [],
+        leaves: [],
+        complaints: [],
+        auditLogs: []
+      };
+    }
 
+    let state = getCleanInitialState();
     let chartInstances = {};
+    let unsubscribers = [];
 
     function publicCol(colName) {
       return collection(db, 'artifacts', appId, 'public', 'data', colName);
@@ -227,47 +235,56 @@
     }
 
     function subscribeToCloudCollections() {
-      if (!fbUser || !db) return;
+      if (!db || !fbUser) return;
+      unsubscribers.forEach(u => u());
+      unsubscribers = [];
 
-      onSnapshot(publicCol('employees'), (snap) => {
-        state.employees = snap.docs.map(d => d.data()).sort((a, b) => (a.id || '').localeCompare(b.id || ''));
+      unsubscribers.push(onSnapshot(publicCol('employees'), (snap) => {
+        state.employees = snap.docs.map(d => d.data());
         render();
-      }, (err) => console.error('Employees listener error:', err));
+      }, err => console.error('Employees listener error:', err)));
 
-      onSnapshot(publicCol('shifts'), (snap) => {
-        state.shifts = snap.docs.map(d => d.data()).sort((a, b) => {
-          const cmp = (b.date || '').localeCompare(a.date || '');
-          return cmp !== 0 ? cmp : (b.submittedAt || '').localeCompare(a.submittedAt || '');
-        });
+      unsubscribers.push(onSnapshot(publicCol('shifts'), (snap) => {
+        state.shifts = snap.docs
+          .map(d => d.data())
+          .sort((a, b) => (b.submittedAt || b.date || '').localeCompare(a.submittedAt || a.date || ''));
         render();
-      }, (err) => console.error('Shifts listener error:', err));
+      }, err => console.error('Shifts listener error:', err)));
 
-      onSnapshot(publicCol('leaves'), (snap) => {
-        state.leaves = snap.docs.map(d => d.data()).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      unsubscribers.push(onSnapshot(publicCol('leaves'), (snap) => {
+        state.leaves = snap.docs
+          .map(d => d.data())
+          .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
         render();
-      }, (err) => console.error('Leaves listener error:', err));
+      }, err => console.error('Leaves listener error:', err)));
 
-      onSnapshot(publicCol('complaints'), (snap) => {
-        state.complaints = snap.docs.map(d => d.data()).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      unsubscribers.push(onSnapshot(publicCol('complaints'), (snap) => {
+        state.complaints = snap.docs
+          .map(d => d.data())
+          .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
         render();
-      }, (err) => console.error('Complaints listener error:', err));
+      }, err => console.error('Complaints listener error:', err)));
 
-      onSnapshot(publicCol('auditLogs'), (snap) => {
-        state.auditLogs = snap.docs.map(d => d.data()).sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
+      unsubscribers.push(onSnapshot(publicCol('auditLogs'), (snap) => {
+        state.auditLogs = snap.docs
+          .map(d => d.data())
+          .sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
         render();
-      }, (err) => console.error('AuditLogs listener error:', err));
+      }, err => console.error('Audit logs listener error:', err)));
 
-      onSnapshot(publicDoc('settings', 'general'), (docSnap) => {
-        if (docSnap.exists() && docSnap.data().bossPhone) {
-          state.bossPhone = docSnap.data().bossPhone;
+      unsubscribers.push(onSnapshot(publicDoc('settings', 'general'), (snap) => {
+        if (snap.exists() && snap.data().bossPhone) {
+          state.bossPhone = snap.data().bossPhone;
           render();
         }
-      }, (err) => console.error('Settings listener error:', err));
+      }, err => console.error('Settings listener error:', err)));
     }
 
     async function initCloudBackend() {
       try {
-        if (!firebaseConfig || !firebaseConfig.apiKey) {
+        if (!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.projectId) {
+          cloudConnected = false;
+          cloudErrorMsg = 'Missing Firebase Config Keys — running in Local Offline Mode (devices will NOT sync).';
           render();
           return;
         }
@@ -284,19 +301,77 @@
         }
 
         cloudConnected = true;
+        cloudErrorMsg = '';
         subscribeToCloudCollections();
         render();
       } catch (err) {
         console.warn('Cloud initialization fallback to session mode:', err);
+        cloudConnected = false;
+        cloudErrorMsg = err.message || 'Firebase connection failed. Check Firestore Rules & Anonymous Auth.';
         render();
       }
+    }
+
+    function saveCloudConfigFromUI() {
+      const apiKey = document.getElementById('fb-apikey').value.trim();
+      const authDomain = document.getElementById('fb-authdomain').value.trim();
+      const projectId = document.getElementById('fb-projectid').value.trim();
+
+      if (!apiKey || !projectId) {
+        showToast('Please enter at least your Firebase API Key and Project ID.', 'error');
+        return;
+      }
+
+      const cfg = {
+        apiKey,
+        authDomain: authDomain || `${projectId}.firebaseapp.com`,
+        projectId
+      };
+      localStorage.setItem('tons_hotel_fb_config', JSON.stringify(cfg));
+      showToast('Firebase config saved! Reloading to connect to live cloud...', 'success');
+      setTimeout(() => window.location.reload(), 900);
+    }
+
+    function openCloudSetupModal() {
+      openModal({
+        title: 'Connect Live Cloud Sync (Phone ↔ Laptop)',
+        icon: 'cloud',
+        body: `
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1.5">
+            <p class="font-bold">Why aren't my phone and laptop syncing?</p>
+            <p>GitHub Pages hosts the website layout, while <strong>Google Firebase Firestore</strong> stores the shared database. To sync across devices permanently, paste your Firebase keys into <span class="font-mono font-bold">index.html</span> (lines 105–109) on GitHub, or test them below first:</p>
+          </div>
+          <div class="space-y-3 pt-1">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">1. Firebase API Key (<span class="font-mono">apiKey</span>)</label>
+              <input id="fb-apikey" type="text" value="${firebaseConfig.apiKey || ''}" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">2. Firebase Project ID (<span class="font-mono">projectId</span>)</label>
+              <input id="fb-projectid" type="text" value="${firebaseConfig.projectId || ''}" placeholder="tons-hotel-juja" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">3. Auth Domain (<span class="font-mono">authDomain</span>)</label>
+              <input id="fb-authdomain" type="text" value="${firebaseConfig.authDomain || ''}" placeholder="tons-hotel-juja.firebaseapp.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs" />
+            </div>
+            <div class="p-3 rounded-xl bg-slate-100 text-[11px] text-slate-600 space-y-1">
+              <p class="font-bold text-slate-800">Checklist in Firebase Console (console.firebase.google.com):</p>
+              <p>• <strong>Authentication → Sign-in method:</strong> Enable <em>Anonymous</em>.</p>
+              <p>• <strong>Firestore Database → Rules:</strong> Allow read/write for authenticated users (<span class="font-mono">allow read, write: if request.auth != null;</span>).</p>
+            </div>
+          </div>
+        `,
+        confirmText: 'Connect & Sync Now',
+        confirmClass: 'bg-emerald-600 hover:bg-emerald-700 text-white font-bold',
+        onConfirm: () => saveCloudConfigFromUI()
+      });
     }
 
     async function logAudit(actor, action, details) {
       const now = new Date();
       const ts = now.toISOString().split('T')[0] + ' ' + now.toTimeString().slice(0, 5);
       const entry = {
-        id: 'AUD-' + Math.floor(1000 + Math.random() * 9000),
+        id: 'AUD-' + Date.now() + '-' + Math.floor(100 + Math.random() * 900),
         timestamp: ts,
         actor,
         action,
@@ -307,7 +382,7 @@
         try {
           await setDoc(publicDoc('auditLogs', entry.id), entry);
         } catch (err) {
-          console.error('Audit cloud write failed:', err);
+          console.error('Audit log cloud write failed:', err);
         }
       }
     }
@@ -328,7 +403,8 @@
         `--------------------------------`,
         `M-Pesa Sales: ${formatKES(t.mpesaIncome)}`,
         `Physical Cash Earned: ${formatKES(t.cashIncome)}`,
-        `Shift Expenses (Paid in Cash): ${formatKES(t.totalExpenses)}`,
+        `Net Meal Income: ${formatKES(t.netIncome)}`,
+        `Shift Expenses (Cash): ${formatKES(t.totalExpenses)}`,
         `*Total Sales (Income + Exp): ${formatKES(t.totalSales)}*`,
         `*Cash Handed to Drawer (Cash - Exp): ${formatKES(t.netCashDrawer)}*`,
         `--------------------------------`,
@@ -530,7 +606,7 @@
         }
       }
       await logAudit(name, 'NEW_SIGNUP_REQUEST', `New employee registration submitted (${username}) — awaiting Boss approval.`);
-      showToast('Account registered! Please notify the Boss to approve your sign-in.', 'success');
+      showToast('Account created! Please notify the Boss to approve your sign-in.', 'success');
       authMode = 'staff-login';
       render();
     }
@@ -542,7 +618,28 @@
 
     function renderAuthScreen() {
       return `
-        <div class="min-h-screen bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 flex items-center justify-center p-4">
+        <div class="min-h-screen bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 flex flex-col items-center justify-center p-4 gap-4">
+          ${!cloudConnected ? `
+            <div class="max-w-5xl w-full rounded-2xl bg-rose-950/90 border border-rose-500/60 text-rose-100 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xl">
+              <div class="flex items-start gap-3">
+                <i data-lucide="wifi-off" class="w-5 h-5 text-rose-400 shrink-0 mt-0.5"></i>
+                <div class="text-xs leading-relaxed">
+                  <p class="font-extrabold text-white">OFFLINE / LOCAL DEVICE MODE — Phone & Laptop Will NOT Sync Yet</p>
+                  <p class="text-rose-200">${cloudErrorMsg || 'Firebase database keys are currently empty in your GitHub index.html file.'}</p>
+                </div>
+              </div>
+              <button onclick="openCloudSetupModal()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-xs shrink-0 shadow transition">
+                Connect Firebase Cloud
+              </button>
+            </div>
+          ` : `
+            <div class="max-w-5xl w-full rounded-2xl bg-emerald-950/90 border border-emerald-500/50 text-emerald-100 px-5 py-2.5 flex items-center justify-between gap-3 shadow">
+              <div class="flex items-center gap-2 text-xs font-bold">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>LIVE CLOUD SYNC ACTIVE — Project: <span class="font-mono text-emerald-300">${firebaseConfig.projectId}</span> (Phone & Laptop synced in real time)</span>
+              </div>
+            </div>
+          `}
           <div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-800">
             
             <!-- Left Branding & Operational Highlights -->
@@ -2603,6 +2700,7 @@
       render,
       closeModal,
       executeModalConfirm,
+      openCloudSetupModal,
       copyShiftWhatsAppBrief,
       openShiftWhatsAppLink,
       setAuthMode,
@@ -2632,6 +2730,7 @@
     });
 
     window.addEventListener('DOMContentLoaded', () => {
+      render();
       initCloudBackend();
     });
   </script>
