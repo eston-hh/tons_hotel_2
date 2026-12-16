@@ -6,6 +6,7 @@
   <title>Ton's Hotel — Operations & Finance Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -22,11 +23,11 @@
 
   <!-- Cloud Connection Status Banner -->
   <div id="cloudStatusBar" class="bg-amber-600 text-white text-xs font-semibold px-4 py-2 flex items-center justify-between gap-2 transition-colors">
-    <div class="flex items-center gap-2">
-      <span id="cloudStatusDot" class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
-      <span id="cloudStatusText">CONNECTING TO TON'S HOTEL CLOUD DATABASE...</span>
+    <div class="flex items-center gap-2 min-w-0">
+      <span id="cloudStatusDot" class="w-2.5 h-2.5 rounded-full bg-white animate-pulse shrink-0"></span>
+      <span id="cloudStatusText" class="truncate">CONNECTING TO TON'S HOTEL CLOUD DATABASE...</span>
     </div>
-    <span class="hidden sm:inline opacity-90">Project: tons-hotel-juja • v1.1 Audited</span>
+    <span class="hidden sm:inline opacity-90 shrink-0">Project: tons-hotel-juja • v1.2 Audited</span>
   </div>
 
   <!-- Toast Notification Container -->
@@ -94,7 +95,6 @@
     <!-- ========================================================= -->
     <section id="authView" class="max-w-md mx-auto mt-4 sm:mt-8">
       <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
-        <!-- Role Tabs -->
         <div class="grid grid-cols-3 bg-slate-100 p-1.5 gap-1 border-b border-slate-200">
           <button id="tabStaffLogin" onclick="switchAuthTab('staffLogin')" type="button" class="py-2.5 px-2 rounded-xl text-xs font-bold transition bg-white text-slate-900 shadow-xs">
             Staff Sign In
@@ -192,7 +192,6 @@
     <!-- VIEW 2: WORKER / STAFF WORKSPACE                          -->
     <!-- ========================================================= -->
     <section id="workerView" class="hidden space-y-6">
-      <!-- Worker Navigation Pills -->
       <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-xs">
         <button onclick="switchWorkerTab('newShift')" id="wTabNewShift" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition bg-slate-900 text-white">
           <i data-lucide="file-plus-2" class="w-4 h-4 text-amber-400"></i>
@@ -260,7 +259,6 @@
             </div>
           </div>
 
-          <!-- Itemized Shift Expenses -->
           <div class="space-y-3 pt-2">
             <div class="flex items-center justify-between">
               <div>
@@ -281,7 +279,7 @@
           </div>
         </div>
 
-        <!-- Live Calculation & Handover Brief Card -->
+        <!-- Live Calculation Card -->
         <div class="space-y-4">
           <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-xl border border-slate-800 space-y-4">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -348,10 +346,8 @@
             </div>
           </div>
 
-          <!-- Weekly KPIs -->
           <div id="workerWeeklyKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
-          <!-- Weekly Night Shifts Table -->
           <div class="overflow-x-auto border border-slate-200 rounded-xl">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
@@ -368,7 +364,6 @@
             </table>
           </div>
 
-          <!-- Mandatory Physical Book Approval Gate -->
           <div class="p-5 rounded-2xl bg-amber-50 border-2 border-amber-300 space-y-4">
             <label class="flex items-start gap-3 cursor-pointer select-none">
               <input id="workerBookConfirmCheckbox" type="checkbox" onchange="toggleWorkerWeeklySendBtn()" class="mt-1 w-5 h-5 rounded border-amber-400 text-emerald-600 focus:ring-emerald-500" />
@@ -459,7 +454,6 @@
     <!-- VIEW 3: BOSS / ADMIN COMMAND CENTER                       -->
     <!-- ========================================================= -->
     <section id="bossView" class="hidden space-y-6">
-      <!-- Boss Navigation Bar -->
       <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-xs">
         <button onclick="switchBossTab('dailyAudit')" id="bTabDailyAudit" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition bg-slate-900 text-white">
           <i data-lucide="clipboard-check" class="w-4 h-4 text-amber-400"></i>
@@ -488,7 +482,7 @@
         </button>
       </div>
 
-      <!-- BOSS TAB 1: DAILY SHIFT AUDIT (WITH DELETE RECORD FOR BOOK MISMATCH) -->
+      <!-- BOSS TAB 1: DAILY SHIFT AUDIT -->
       <div id="bossPanelDailyAudit" class="space-y-6">
         <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -508,10 +502,7 @@
           </div>
         </div>
 
-        <!-- Daily Totals Strip -->
         <div id="bossDailySummaryStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
-
-        <!-- Shift Cards List -->
         <div id="bossShiftCardsList" class="space-y-4"></div>
       </div>
 
@@ -540,11 +531,15 @@
           </div>
 
           <div id="bossWeeklyNightBanner" class="text-xs font-bold text-indigo-900 bg-indigo-50 border border-indigo-200 px-4 py-2.5 rounded-xl"></div>
-
-          <!-- Weekly Night KPIs -->
           <div id="bossWeeklyNightKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
-          <!-- Weekly Night Structured Table -->
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-4">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-3">Weekly Night Shift Breakdown (KES)</h3>
+            <div class="h-64">
+              <canvas id="weeklyNightChartCanvas"></canvas>
+            </div>
+          </div>
+
           <div class="overflow-x-auto border border-slate-200 rounded-xl">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
@@ -569,6 +564,24 @@
       <!-- BOSS TAB 3: ANALYTICS & CASHIER TOTALS -->
       <div id="bossPanelAnalytics" class="hidden space-y-6">
         <div id="bossAllTimeKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-3">
+            <h3 class="text-base font-extrabold text-slate-900">Gross Sales by Date (KES)</h3>
+            <p class="text-xs text-slate-500">M-Pesa vs. Cash Handed In across logged shift dates</p>
+            <div class="h-64">
+              <canvas id="salesByDateChartCanvas"></canvas>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-3">
+            <h3 class="text-base font-extrabold text-slate-900">Gross Sales by Staff Member (KES)</h3>
+            <p class="text-xs text-slate-500">Total gross meal sales recorded per staff account</p>
+            <div class="h-64">
+              <canvas id="salesByStaffChartCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+
         <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
           <h3 class="text-base font-extrabold text-slate-900">Staff Performance &amp; Cash Handover Summary</h3>
           <div class="overflow-x-auto border border-slate-200 rounded-xl">
@@ -614,7 +627,6 @@
 
       <!-- BOSS TAB 6: SECURITY SETTINGS & AUDIT LOG -->
       <div id="bossPanelSecurity" class="hidden space-y-6">
-        <!-- Change Boss Master Password Card -->
         <div class="bg-white rounded-2xl border border-slate-200 p-6 max-w-xl space-y-4">
           <div class="flex items-center gap-3">
             <div class="p-2.5 rounded-xl bg-amber-100 text-amber-700">
@@ -644,7 +656,6 @@
           </form>
         </div>
 
-        <!-- Tamper-Evident Security & Deletion Audit Trail -->
         <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
           <div class="flex items-center justify-between">
             <div>
@@ -675,9 +686,6 @@
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-    // =========================================================================
-    // 1. PRE-CONFIGURED FIREBASE PROJECT (tons-hotel-juja)
-    // =========================================================================
     const firebaseConfig = {
       apiKey: "AIzaSyC2YcRaYzk77vZ3JsWvbvieNNK8Udsx0lw",
       authDomain: "tons-hotel-juja.firebaseapp.com",
@@ -693,10 +701,10 @@
     let auth = null;
     let db = null;
     let isCloudConnected = false;
+    const charts = {};
 
-    // Application Reactive Store
     const state = {
-      currentUser: null, // { id, name, phone, role: 'staff' | 'admin' }
+      currentUser: null,
       adminPasswordHash: "",
       staff: [],
       shifts: [],
@@ -706,9 +714,6 @@
       draftExpenses: [{ item: "", amount: 0 }]
     };
 
-    // =========================================================================
-    // 2. SECURITY & SANITIZATION UTILITIES
-    // =========================================================================
     function escapeHtml(unsafe) {
       if (unsafe === null || unsafe === undefined) return "";
       return String(unsafe)
@@ -727,7 +732,6 @@
         const hashArray = Array.from(new Uint8Array(hashBuffer));
         return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
       }
-      // Fallback deterministic FNV-1a 64-bit hex if WebCrypto unavailable
       let h1 = 0x811c9dc5;
       let h2 = 0x1b873593;
       for (let i = 0; i < salted.length; i++) {
@@ -751,9 +755,6 @@
       return "KES " + safe.toLocaleString("en-KE", { maximumFractionDigits: 0 });
     }
 
-    // =========================================================================
-    // 3. EAST AFRICA TIME (EAT) SAFE DATE & WEEK HELPERS
-    // =========================================================================
     function getTodayEAT() {
       const now = new Date();
       const utc = now.getTime() + now.getTimezoneOffset() * 60000;
@@ -779,7 +780,7 @@
 
     function getMondayOfWeek(ymd) {
       const dt = parseLocalDate(ymd);
-      const day = dt.getDay(); // 0 = Sun, 1 = Mon ... 6 = Sat
+      const day = dt.getDay();
       const diff = day === 0 ? -6 : 1 - day;
       dt.setDate(dt.getDate() + diff);
       return formatLocalDate(dt);
@@ -796,20 +797,14 @@
       return dt.toLocaleDateString("en-US", { weekday: "short" });
     }
 
-    // =========================================================================
-    // 4. FINANCIAL FORMULA ENGINE (CASH HANDED IN = PHYSICAL CASH)
-    // =========================================================================
     function computeShiftTotals(shift) {
       const mpesaIncome = sanitizeAmount(shift.mpesaIncome);
       const cashIncome = sanitizeAmount(shift.cashIncome);
       const expensesList = Array.isArray(shift.expenses) ? shift.expenses : [];
       const totalExpenses = expensesList.reduce((acc, item) => acc + sanitizeAmount(item.amount), 0);
 
-      // Net income collected = M-Pesa + Physical Cash in hand
       const netIncome = mpesaIncome + cashIncome;
-      // Gross Sales = Net Income + Shift Expenses (since expenses were already deducted manually from cash)
       const totalSales = netIncome + totalExpenses;
-      // Cash Handed In = Physical Cash In Hand
       const netCashDrawer = cashIncome;
 
       return {
@@ -822,9 +817,6 @@
       };
     }
 
-    // =========================================================================
-    // 5. TOASTS & CONFIRMATION MODAL
-    // =========================================================================
     function showToast(message, type = "info") {
       const container = document.getElementById("toastContainer");
       const colors = {
@@ -873,9 +865,6 @@
       };
     }
 
-    // =========================================================================
-    // 6. FIRESTORE CLOUD SYNC & LOCAL CACHE
-    // =========================================================================
     function updateCloudBanner(connected, msg) {
       isCloudConnected = connected;
       const bar = document.getElementById("cloudStatusBar");
@@ -888,7 +877,7 @@
       } else {
         bar.className = "bg-rose-700 text-white text-xs font-semibold px-4 py-2 flex items-center justify-between gap-2 transition-colors";
         dot.className = "w-2.5 h-2.5 rounded-full bg-amber-300";
-        txt.textContent = msg || "OFFLINE / LOCAL CACHE MODE — CHECK INTERNET CONNECTION";
+        txt.textContent = msg || "OFFLINE / LOCAL CACHE MODE — CHECK FIREBASE CONNECTION";
       }
     }
 
@@ -943,6 +932,77 @@
       }
     }
 
+    function attachFirestoreListeners(defaultHash) {
+      const settingsRef = doc(db, "settings", "general");
+      getDoc(settingsRef)
+        .then(async (settingsSnap) => {
+          if (!settingsSnap.exists() || !settingsSnap.data().adminPasswordHash) {
+            await setDoc(settingsRef, {
+              adminPasswordHash: state.adminPasswordHash || defaultHash,
+              updatedAt: new Date().toISOString()
+            }, { merge: true });
+          } else {
+            state.adminPasswordHash = settingsSnap.data().adminPasswordHash;
+          }
+          updateCloudBanner(true, "LIVE CLOUD SYNC ACTIVE — REAL-TIME MULTI-DEVICE SYNC");
+        })
+        .catch((err) => {
+          updateCloudBanner(false, `CLOUD SYNC ERROR: ${err.code || err.message || "Permission/Network issue"}`);
+        });
+
+      onSnapshot(settingsRef, (snap) => {
+        if (snap.exists() && snap.data().adminPasswordHash) {
+          state.adminPasswordHash = snap.data().adminPasswordHash;
+          saveLocalBackup();
+        }
+      });
+
+      onSnapshot(collection(db, "staff"), (snap) => {
+        state.staff = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        saveLocalBackup();
+        refreshActiveViews();
+      });
+
+      onSnapshot(
+        collection(db, "shifts"),
+        (snap) => {
+          state.shifts = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || "").localeCompare(a.createdAt || ""));
+          saveLocalBackup();
+          updateCloudBanner(true, "LIVE CLOUD SYNC ACTIVE — REAL-TIME MULTI-DEVICE SYNC");
+          refreshActiveViews();
+        },
+        (err) => {
+          updateCloudBanner(false, `FIRESTORE READ ERROR: ${err.code || err.message}`);
+        }
+      );
+
+      onSnapshot(collection(db, "leaves"), (snap) => {
+        state.leaves = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        saveLocalBackup();
+        refreshActiveViews();
+      });
+
+      onSnapshot(collection(db, "complaints"), (snap) => {
+        state.complaints = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        saveLocalBackup();
+        refreshActiveViews();
+      });
+
+      onSnapshot(collection(db, "audit_logs"), (snap) => {
+        state.auditLogs = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.timestamp || "").localeCompare(a.timestamp || ""));
+        saveLocalBackup();
+        refreshActiveViews();
+      });
+    }
+
     async function initFirebaseSync() {
       loadLocalBackup();
       const defaultHash = await hashSecret(INITIAL_BOSS_DEFAULT);
@@ -955,69 +1015,16 @@
         auth = getAuth(app);
         db = getFirestore(app);
 
-        await signInAnonymously(auth);
-        updateCloudBanner(true, "LIVE CLOUD SYNC ACTIVE — REAL-TIME MULTI-DEVICE SYNC");
-
-        // Ensure settings/general has a valid hashed Boss password
-        const settingsRef = doc(db, "settings", "general");
-        const settingsSnap = await getDoc(settingsRef);
-        if (!settingsSnap.exists() || !settingsSnap.data().adminPasswordHash) {
-          await setDoc(settingsRef, {
-            adminPasswordHash: state.adminPasswordHash || defaultHash,
-            updatedAt: new Date().toISOString()
-          }, { merge: true });
-        } else {
-          state.adminPasswordHash = settingsSnap.data().adminPasswordHash;
+        try {
+          await signInAnonymously(auth);
+        } catch (authErr) {
+          console.warn("Anonymous sign-in fallback:", authErr);
         }
 
-        // Real-time listeners
-        onSnapshot(settingsRef, (snap) => {
-          if (snap.exists() && snap.data().adminPasswordHash) {
-            state.adminPasswordHash = snap.data().adminPasswordHash;
-            saveLocalBackup();
-          }
-        });
-
-        onSnapshot(collection(db, "staff"), (snap) => {
-          state.staff = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          saveLocalBackup();
-          refreshActiveViews();
-        });
-
-        onSnapshot(collection(db, "shifts"), (snap) => {
-          state.shifts = snap.docs
-            .map((d) => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || "").localeCompare(a.createdAt || ""));
-          saveLocalBackup();
-          refreshActiveViews();
-        });
-
-        onSnapshot(collection(db, "leaves"), (snap) => {
-          state.leaves = snap.docs
-            .map((d) => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-          saveLocalBackup();
-          refreshActiveViews();
-        });
-
-        onSnapshot(collection(db, "complaints"), (snap) => {
-          state.complaints = snap.docs
-            .map((d) => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-          saveLocalBackup();
-          refreshActiveViews();
-        });
-
-        onSnapshot(collection(db, "audit_logs"), (snap) => {
-          state.auditLogs = snap.docs
-            .map((d) => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => (b.timestamp || "").localeCompare(a.timestamp || ""));
-          saveLocalBackup();
-          refreshActiveViews();
-        });
+        attachFirestoreListeners(defaultHash);
       } catch (err) {
         console.error("Firebase init error:", err);
-        updateCloudBanner(false, "OFFLINE FALLBACK — CHECK FIREBASE CONNECTION");
+        updateCloudBanner(false, `OFFLINE FALLBACK — ${err.code || err.message || "CHECK CONNECTION"}`);
       }
     }
 
@@ -1040,7 +1047,20 @@
     }
 
     // =========================================================================
-    // 7. AUTHENTICATION HANDLERS
+    // CHART RENDERING HELPERS
+    // =========================================================================
+    function renderChart(key, canvasId, config) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas || typeof Chart === "undefined") return;
+      if (charts[key]) {
+        charts[key].destroy();
+        charts[key] = null;
+      }
+      charts[key] = new Chart(canvas.getContext("2d"), config);
+    }
+
+    // =========================================================================
+    // AUTHENTICATION HANDLERS
     // =========================================================================
     function switchAuthTab(tab) {
       const tabs = ["staffLogin", "staffSignup", "bossLogin"];
@@ -1133,7 +1153,6 @@
         return;
       }
 
-      // Upgrade legacy plain password if present
       if (!matched.passwordHash && db && isCloudConnected) {
         try {
           await updateDoc(doc(db, "staff", matched.id), { passwordHash: enteredHash, password: null });
@@ -1209,7 +1228,7 @@
       } else {
         document.getElementById("workerView").classList.add("hidden");
         document.getElementById("bossView").classList.remove("hidden");
-        document.getElementById("adminDateFilter").value = today;
+        document.getElementById("adminDateFilter").value = "";
         document.getElementById("bossWeekPicker").value = monday;
         switchBossTab("dailyAudit");
       }
@@ -1228,7 +1247,7 @@
     }
 
     // =========================================================================
-    // 8. WORKER WORKSPACE LOGIC
+    // WORKER WORKSPACE LOGIC
     // =========================================================================
     function switchWorkerTab(tab) {
       const map = {
@@ -1394,7 +1413,6 @@
             `Submitted ${shiftType} (${date}) — M-Pesa: ${formatKES(totals.mpesaIncome)}, Cash Handed In: ${formatKES(totals.netCashDrawer)}.`
           );
 
-          // Reset form
           document.getElementById("shiftMpesa").value = "0";
           document.getElementById("shiftCash").value = "0";
           document.getElementById("shiftNotes").value = "";
@@ -1414,8 +1432,8 @@
       const t = computeShiftTotals(s);
       const expLines =
         s.expenses && s.expenses.length > 0
-          ? s.expenses.map((e) => `  • ${e.item}: ${formatKES(e.amount)}`).join("\n")
-          : "  • None";
+          ? s.expenses.map((e) => ` • ${e.item}: ${formatKES(e.amount)}`).join("\n")
+          : " • None";
 
       const text = [
         `*TON'S HOTEL — SHIFT HANDOVER BRIEF*`,
@@ -1453,36 +1471,35 @@
           const t = computeShiftTotals(s);
           const isNight = s.shiftType === "Night Shift";
           return `
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isNight ? "bg-indigo-100 text-indigo-800" : "bg-amber-100 text-amber-800"}">
-                    ${escapeHtml(s.shiftType)}
-                  </span>
-                  <h3 class="text-base font-extrabold text-slate-900 mt-1.5">${escapeHtml(s.date)} (${getDayName(s.date)})</h3>
-                  <p class="text-xs text-slate-500">Co-worker: ${escapeHtml(s.coworker || "Solo")}</p>
-                </div>
-                <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${s.bookVerified ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600"}">
-                  ${s.bookVerified ? "Book Verified" : "Submitted"}
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isNight ? "bg-indigo-100 text-indigo-800" : "bg-amber-100 text-amber-800"}">
+                  ${escapeHtml(s.shiftType)}
                 </span>
+                <h3 class="text-base font-extrabold text-slate-900 mt-1.5">${escapeHtml(s.date)} (${getDayName(s.date)})</h3>
+                <p class="text-xs text-slate-500">Co-worker: ${escapeHtml(s.coworker || "Solo")}</p>
               </div>
-              <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100">
-                <div><span class="text-slate-500 block">M-Pesa</span><strong class="text-emerald-700">${formatKES(t.mpesaIncome)}</strong></div>
-                <div><span class="text-slate-500 block">Cash Handed In</span><strong class="text-amber-800">${formatKES(t.netCashDrawer)}</strong></div>
-                <div><span class="text-slate-500 block">Expenses</span><strong class="text-rose-700">${formatKES(t.totalExpenses)}</strong></div>
-                <div><span class="text-slate-500 block">Total Sales</span><strong class="text-slate-900">${formatKES(t.totalSales)}</strong></div>
-              </div>
-              <button onclick="sendSingleShiftWhatsApp('${escapeHtml(s.id)}')" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
-                <i data-lucide="send" class="w-3.5 h-3.5"></i>
-                <span>Send Morning Handover to Boss (${BOSS_PHONE_DISPLAY})</span>
-              </button>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${s.bookVerified ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600"}">
+                ${s.bookVerified ? "Book Verified" : "Submitted"}
+              </span>
             </div>
-          `;
+            <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <div><span class="text-slate-500 block">M-Pesa</span><strong class="text-emerald-700">${formatKES(t.mpesaIncome)}</strong></div>
+              <div><span class="text-slate-500 block">Cash Handed In</span><strong class="text-amber-800">${formatKES(t.netCashDrawer)}</strong></div>
+              <div><span class="text-slate-500 block">Expenses</span><strong class="text-rose-700">${formatKES(t.totalExpenses)}</strong></div>
+              <div><span class="text-slate-500 block">Total Sales</span><strong class="text-slate-900">${formatKES(t.totalSales)}</strong></div>
+            </div>
+            <button onclick="sendSingleShiftWhatsApp('${escapeHtml(s.id)}')" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              <span>Send Morning Handover to Boss (${BOSS_PHONE_DISPLAY})</span>
+            </button>
+          </div>
+        `;
         })
         .join("");
     }
 
-    // Worker Weekly Night Shift Summary & Physical Book Approval
     function getWeeklyNightShifts(weekStartYMD) {
       const monday = getMondayOfWeek(weekStartYMD || getTodayEAT());
       const sunday = addDaysToYMD(monday, 6);
@@ -1499,7 +1516,6 @@
 
       document.getElementById("workerWeeklyRangeLabel").textContent = `Week Window: ${monday} (Mon) to ${sunday} (Sun) • ${records.length} Night Shift(s)`;
 
-      // Reset approval checkbox whenever week data re-renders
       const checkbox = document.getElementById("workerBookConfirmCheckbox");
       checkbox.checked = false;
       toggleWorkerWeeklySendBtn();
@@ -1546,15 +1562,15 @@
         .map((s) => {
           const t = computeShiftTotals(s);
           return `
-            <tr class="hover:bg-slate-50">
-              <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(s.date)} <span class="text-slate-500 font-normal">(${getDayName(s.date)})</span></td>
-              <td class="py-3 px-4">${escapeHtml(s.staffName)} <span class="text-slate-400">(${escapeHtml(s.coworker || "Solo")})</span></td>
-              <td class="py-3 px-4 text-right font-semibold text-emerald-700 tabular-nums">${formatKES(t.mpesaIncome)}</td>
-              <td class="py-3 px-4 text-right font-bold text-amber-800 tabular-nums">${formatKES(t.netCashDrawer)}</td>
-              <td class="py-3 px-4 text-right text-rose-700 tabular-nums">${formatKES(t.totalExpenses)}</td>
-              <td class="py-3 px-4 text-right font-extrabold text-slate-900 tabular-nums">${formatKES(t.totalSales)}</td>
-            </tr>
-          `;
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(s.date)} <span class="text-slate-500 font-normal">(${getDayName(s.date)})</span></td>
+            <td class="py-3 px-4">${escapeHtml(s.staffName)} <span class="text-slate-400">(${escapeHtml(s.coworker || "Solo")})</span></td>
+            <td class="py-3 px-4 text-right font-semibold text-emerald-700 tabular-nums">${formatKES(t.mpesaIncome)}</td>
+            <td class="py-3 px-4 text-right font-bold text-amber-800 tabular-nums">${formatKES(t.netCashDrawer)}</td>
+            <td class="py-3 px-4 text-right text-rose-700 tabular-nums">${formatKES(t.totalExpenses)}</td>
+            <td class="py-3 px-4 text-right font-extrabold text-slate-900 tabular-nums">${formatKES(t.totalSales)}</td>
+          </tr>
+        `;
         })
         .join("");
     }
@@ -1707,7 +1723,7 @@
     }
 
     // =========================================================================
-    // 9. BOSS / ADMIN COMMAND CENTER LOGIC
+    // BOSS / ADMIN COMMAND CENTER LOGIC
     // =========================================================================
     function switchBossTab(tab) {
       const map = {
@@ -1811,58 +1827,58 @@
               : `<span class="text-xs text-slate-400">No expenses logged</span>`;
 
           return `
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
-              <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
-                <div>
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${isNight ? "bg-indigo-900 text-amber-300" : "bg-amber-100 text-amber-900"}">
-                      ${escapeHtml(s.shiftType)}
-                    </span>
-                    <span class="text-sm font-extrabold text-slate-900">${escapeHtml(s.date)} (${getDayName(s.date)})</span>
-                    <span class="text-xs text-slate-400 font-mono">${escapeHtml(s.id)}</span>
-                  </div>
-                  <p class="text-xs text-slate-600 mt-1">
-                    Staff: <strong>${escapeHtml(s.staffName)}</strong> • Co-worker: <strong>${escapeHtml(s.coworker || "Solo")}</strong>
-                  </p>
-                </div>
-
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+              <div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <button onclick="toggleVerifyShiftBook('${escapeHtml(s.id)}')" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${s.bookVerified ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-slate-100 hover:bg-emerald-50 text-slate-700 border border-slate-300"}">
-                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
-                    <span>${s.bookVerified ? "Verified Matches Book" : "Mark Matches Book"}</span>
-                  </button>
-                  <button onclick="promptDeleteShiftRecord('${escapeHtml(s.id)}')" type="button" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-xs">
-                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                    <span>Delete Record</span>
-                  </button>
+                  <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${isNight ? "bg-indigo-900 text-amber-300" : "bg-amber-100 text-amber-900"}">
+                    ${escapeHtml(s.shiftType)}
+                  </span>
+                  <span class="text-sm font-extrabold text-slate-900">${escapeHtml(s.date)} (${getDayName(s.date)})</span>
+                  <span class="text-xs text-slate-400 font-mono">${escapeHtml(s.id)}</span>
                 </div>
+                <p class="text-xs text-slate-600 mt-1">
+                  Staff: <strong>${escapeHtml(s.staffName)}</strong> • Co-worker: <strong>${escapeHtml(s.coworker || "Solo")}</strong>
+                </p>
               </div>
 
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-100">
-                  <span class="text-emerald-700 block">M-Pesa Sales</span>
-                  <strong class="text-sm font-extrabold text-emerald-950 tabular-nums">${formatKES(t.mpesaIncome)}</strong>
-                </div>
-                <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-100">
-                  <span class="text-amber-800 block">Cash Handed In (Physical Cash)</span>
-                  <strong class="text-sm font-extrabold text-amber-950 tabular-nums">${formatKES(t.netCashDrawer)}</strong>
-                </div>
-                <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-100">
-                  <span class="text-rose-700 block">Total Expenses</span>
-                  <strong class="text-sm font-extrabold text-rose-950 tabular-nums">${formatKES(t.totalExpenses)}</strong>
-                </div>
-                <div class="p-3 rounded-xl bg-slate-900 text-white">
-                  <span class="text-amber-400 block">Total Gross Sales</span>
-                  <strong class="text-sm font-extrabold text-white tabular-nums">${formatKES(t.totalSales)}</strong>
-                </div>
-              </div>
-
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-                <div class="flex flex-wrap items-center gap-1.5">${expHtml}</div>
-                ${s.notes ? `<p class="text-slate-600 italic">Note: "${escapeHtml(s.notes)}"</p>` : ""}
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="toggleVerifyShiftBook('${escapeHtml(s.id)}')" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${s.bookVerified ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-slate-100 hover:bg-emerald-50 text-slate-700 border border-slate-300"}">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                  <span>${s.bookVerified ? "Verified Matches Book" : "Mark Matches Book"}</span>
+                </button>
+                <button onclick="promptDeleteShiftRecord('${escapeHtml(s.id)}')" type="button" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-xs">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  <span>Delete Record</span>
+                </button>
               </div>
             </div>
-          `;
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                <span class="text-emerald-700 block">M-Pesa Sales</span>
+                <strong class="text-sm font-extrabold text-emerald-950 tabular-nums">${formatKES(t.mpesaIncome)}</strong>
+              </div>
+              <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-100">
+                <span class="text-amber-800 block">Cash Handed In (Physical Cash)</span>
+                <strong class="text-sm font-extrabold text-amber-950 tabular-nums">${formatKES(t.netCashDrawer)}</strong>
+              </div>
+              <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-100">
+                <span class="text-rose-700 block">Total Expenses</span>
+                <strong class="text-sm font-extrabold text-rose-950 tabular-nums">${formatKES(t.totalExpenses)}</strong>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900 text-white">
+                <span class="text-amber-400 block">Total Gross Sales</span>
+                <strong class="text-sm font-extrabold text-white tabular-nums">${formatKES(t.totalSales)}</strong>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+              <div class="flex flex-wrap items-center gap-1.5">${expHtml}</div>
+              ${s.notes ? `<p class="text-slate-600 italic">Note: "${escapeHtml(s.notes)}"</p>` : ""}
+            </div>
+          </div>
+        `;
         })
         .join("");
     }
@@ -1918,7 +1934,6 @@
       });
     }
 
-    // Boss Weekly Night Shifts Column View
     function stepBossNightWeek(deltaDays) {
       const picker = document.getElementById("bossWeekPicker");
       const current = picker.value || getMondayOfWeek(getTodayEAT());
@@ -1939,12 +1954,22 @@
       let sumExpenses = 0;
       let sumSales = 0;
 
+      const labels = [];
+      const mpesaSeries = [];
+      const cashSeries = [];
+      const salesSeries = [];
+
       records.forEach((s) => {
         const t = computeShiftTotals(s);
         sumMpesa += t.mpesaIncome;
         sumCashHanded += t.netCashDrawer;
         sumExpenses += t.totalExpenses;
         sumSales += t.totalSales;
+
+        labels.push(`${s.date} (${getDayName(s.date)})`);
+        mpesaSeries.push(t.mpesaIncome);
+        cashSeries.push(t.netCashDrawer);
+        salesSeries.push(t.totalSales);
       });
 
       document.getElementById("bossWeeklyNightKpis").innerHTML = `
@@ -1966,6 +1991,24 @@
         </div>
       `;
 
+      renderChart("weeklyNight", "weeklyNightChartCanvas", {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            { label: "M-Pesa", data: mpesaSeries, backgroundColor: "#10b981", borderRadius: 6 },
+            { label: "Cash Handed In", data: cashSeries, backgroundColor: "#f59e0b", borderRadius: 6 },
+            { label: "Gross Sales", data: salesSeries, backgroundColor: "#0f172a", borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "top" } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
       const tbody = document.getElementById("bossWeeklyNightTableBody");
       if (records.length === 0) {
         tbody.innerHTML = `<tr><td colspan="9" class="py-8 px-4 text-center text-slate-500">No Night Shift entries recorded for ${monday} to ${sunday}.</td></tr>`;
@@ -1976,26 +2019,26 @@
         .map((s) => {
           const t = computeShiftTotals(s);
           return `
-            <tr class="hover:bg-slate-50">
-              <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(s.date)} <span class="text-slate-500 font-normal">(${getDayName(s.date)})</span></td>
-              <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(s.staffName)}</td>
-              <td class="py-3 px-4 text-slate-600">${escapeHtml(s.coworker || "Solo")}</td>
-              <td class="py-3 px-4 text-right font-semibold text-emerald-700 tabular-nums">${formatKES(t.mpesaIncome)}</td>
-              <td class="py-3 px-4 text-right font-bold text-amber-800 tabular-nums">${formatKES(t.netCashDrawer)}</td>
-              <td class="py-3 px-4 text-right text-rose-700 tabular-nums">${formatKES(t.totalExpenses)}</td>
-              <td class="py-3 px-4 text-right font-extrabold text-slate-900 tabular-nums">${formatKES(t.totalSales)}</td>
-              <td class="py-3 px-4 text-center">
-                <button onclick="toggleVerifyShiftBook('${escapeHtml(s.id)}')" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${s.bookVerified ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600 hover:bg-emerald-50"}">
-                  ${s.bookVerified ? "Verified" : "Verify"}
-                </button>
-              </td>
-              <td class="py-3 px-4 text-right">
-                <button onclick="promptDeleteShiftRecord('${escapeHtml(s.id)}')" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition">
-                  Delete
-                </button>
-              </td>
-            </tr>
-          `;
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(s.date)} <span class="text-slate-500 font-normal">(${getDayName(s.date)})</span></td>
+            <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(s.staffName)}</td>
+            <td class="py-3 px-4 text-slate-600">${escapeHtml(s.coworker || "Solo")}</td>
+            <td class="py-3 px-4 text-right font-semibold text-emerald-700 tabular-nums">${formatKES(t.mpesaIncome)}</td>
+            <td class="py-3 px-4 text-right font-bold text-amber-800 tabular-nums">${formatKES(t.netCashDrawer)}</td>
+            <td class="py-3 px-4 text-right text-rose-700 tabular-nums">${formatKES(t.totalExpenses)}</td>
+            <td class="py-3 px-4 text-right font-extrabold text-slate-900 tabular-nums">${formatKES(t.totalSales)}</td>
+            <td class="py-3 px-4 text-center">
+              <button onclick="toggleVerifyShiftBook('${escapeHtml(s.id)}')" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${s.bookVerified ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600 hover:bg-emerald-50"}">
+                ${s.bookVerified ? "Verified" : "Verify"}
+              </button>
+            </td>
+            <td class="py-3 px-4 text-right">
+              <button onclick="promptDeleteShiftRecord('${escapeHtml(s.id)}')" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition">
+                Delete
+              </button>
+            </td>
+          </tr>
+        `;
         })
         .join("");
     }
@@ -2006,6 +2049,7 @@
       let totalExp = 0;
       let totalGross = 0;
       const byStaff = {};
+      const byDate = {};
 
       state.shifts.forEach((s) => {
         const t = computeShiftTotals(s);
@@ -2014,15 +2058,23 @@
         totalExp += t.totalExpenses;
         totalGross += t.totalSales;
 
-        const key = s.staffName || "Unknown";
-        if (!byStaff[key]) {
-          byStaff[key] = { name: key, count: 0, mpesa: 0, cash: 0, exp: 0, gross: 0 };
+        const staffKey = s.staffName || "Unknown";
+        if (!byStaff[staffKey]) {
+          byStaff[staffKey] = { name: staffKey, count: 0, mpesa: 0, cash: 0, exp: 0, gross: 0 };
         }
-        byStaff[key].count += 1;
-        byStaff[key].mpesa += t.mpesaIncome;
-        byStaff[key].cash += t.netCashDrawer;
-        byStaff[key].exp += t.totalExpenses;
-        byStaff[key].gross += t.totalSales;
+        byStaff[staffKey].count += 1;
+        byStaff[staffKey].mpesa += t.mpesaIncome;
+        byStaff[staffKey].cash += t.netCashDrawer;
+        byStaff[staffKey].exp += t.totalExpenses;
+        byStaff[staffKey].gross += t.totalSales;
+
+        const dateKey = s.date || "Unknown";
+        if (!byDate[dateKey]) {
+          byDate[dateKey] = { mpesa: 0, cash: 0, gross: 0 };
+        }
+        byDate[dateKey].mpesa += t.mpesaIncome;
+        byDate[dateKey].cash += t.netCashDrawer;
+        byDate[dateKey].gross += t.totalSales;
       });
 
       document.getElementById("bossAllTimeKpis").innerHTML = `
@@ -2044,14 +2096,73 @@
         </div>
       `;
 
-      const rows = Object.values(byStaff).sort((a, b) => b.gross - a.gross);
+      const sortedDates = Object.keys(byDate).sort();
+      renderChart("salesByDate", "salesByDateChartCanvas", {
+        type: "line",
+        data: {
+          labels: sortedDates,
+          datasets: [
+            {
+              label: "Gross Sales",
+              data: sortedDates.map((d) => byDate[d].gross),
+              borderColor: "#0f172a",
+              backgroundColor: "rgba(15, 23, 42, 0.12)",
+              tension: 0.3,
+              fill: true
+            },
+            {
+              label: "M-Pesa",
+              data: sortedDates.map((d) => byDate[d].mpesa),
+              borderColor: "#10b981",
+              backgroundColor: "transparent",
+              tension: 0.3
+            },
+            {
+              label: "Cash Handed In",
+              data: sortedDates.map((d) => byDate[d].cash),
+              borderColor: "#f59e0b",
+              backgroundColor: "transparent",
+              tension: 0.3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "top" } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      const staffRows = Object.values(byStaff).sort((a, b) => b.gross - a.gross);
+      renderChart("salesByStaff", "salesByStaffChartCanvas", {
+        type: "bar",
+        data: {
+          labels: staffRows.map((r) => r.name),
+          datasets: [
+            {
+              label: "Gross Sales",
+              data: staffRows.map((r) => r.gross),
+              backgroundColor: "#f59e0b",
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
       const tbody = document.getElementById("bossStaffAnalyticsBody");
-      if (rows.length === 0) {
+      if (staffRows.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6" class="py-6 px-4 text-center text-slate-500">No shift records available yet.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = rows
+      tbody.innerHTML = staffRows
         .map(
           (r) => `
           <tr class="hover:bg-slate-50">
@@ -2127,22 +2238,22 @@
         leavesEl.innerHTML = state.leaves
           .map(
             (l) => `
-            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2 text-xs">
-              <div class="flex items-center justify-between">
-                <strong class="text-slate-900">${escapeHtml(l.staffName)}</strong>
-                <span class="font-bold px-2 py-0.5 rounded-full ${l.status === "Approved" ? "bg-emerald-100 text-emerald-800" : l.status === "Declined" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800"}">${escapeHtml(l.status)}</span>
-              </div>
-              <p class="text-slate-600">${escapeHtml(l.startDate)} to ${escapeHtml(l.endDate)} — ${escapeHtml(l.reason)}</p>
-              ${
-                l.status === "Pending"
-                  ? `<div class="flex gap-2 pt-1">
-                      <button onclick="decideLeave('${escapeHtml(l.id)}', 'Approved')" type="button" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-bold">Approve</button>
-                      <button onclick="decideLeave('${escapeHtml(l.id)}', 'Declined')" type="button" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-bold">Decline</button>
-                    </div>`
-                  : ""
-              }
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <strong class="text-slate-900">${escapeHtml(l.staffName)}</strong>
+              <span class="font-bold px-2 py-0.5 rounded-full ${l.status === "Approved" ? "bg-emerald-100 text-emerald-800" : l.status === "Declined" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800"}">${escapeHtml(l.status)}</span>
             </div>
-          `
+            <p class="text-slate-600">${escapeHtml(l.startDate)} to ${escapeHtml(l.endDate)} — ${escapeHtml(l.reason)}</p>
+            ${
+              l.status === "Pending"
+                ? `<div class="flex gap-2 pt-1">
+                    <button onclick="decideLeave('${escapeHtml(l.id)}', 'Approved')" type="button" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-bold">Approve</button>
+                    <button onclick="decideLeave('${escapeHtml(l.id)}', 'Declined')" type="button" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-bold">Decline</button>
+                  </div>`
+                : ""
+            }
+          </div>
+        `
           )
           .join("");
       }
@@ -2154,19 +2265,19 @@
         cmpEl.innerHTML = state.complaints
           .map(
             (c) => `
-            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2 text-xs">
-              <div class="flex items-center justify-between">
-                <strong class="text-slate-900">${escapeHtml(c.category)} — ${escapeHtml(c.staffName)}</strong>
-                <span class="font-bold px-2 py-0.5 rounded-full ${c.status === "Resolved" ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}">${escapeHtml(c.status)}</span>
-              </div>
-              <p class="text-slate-600">${escapeHtml(c.details)}</p>
-              ${
-                c.status !== "Resolved"
-                  ? `<button onclick="resolveComplaint('${escapeHtml(c.id)}')" type="button" class="px-3 py-1 rounded-lg bg-slate-900 text-white font-bold">Mark Resolved</button>`
-                  : ""
-              }
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <strong class="text-slate-900">${escapeHtml(c.category)} — ${escapeHtml(c.staffName)}</strong>
+              <span class="font-bold px-2 py-0.5 rounded-full ${c.status === "Resolved" ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}">${escapeHtml(c.status)}</span>
             </div>
-          `
+            <p class="text-slate-600">${escapeHtml(c.details)}</p>
+            ${
+              c.status !== "Resolved"
+                ? `<button onclick="resolveComplaint('${escapeHtml(c.id)}')" type="button" class="px-3 py-1 rounded-lg bg-slate-900 text-white font-bold">Mark Resolved</button>`
+                : ""
+            }
+          </div>
+        `
           )
           .join("");
       }
@@ -2261,26 +2372,23 @@
         .map((log) => {
           const isDel = log.action === "SHIFT_RECORD_DELETED";
           return `
-            <div class="py-3 flex flex-wrap items-start justify-between gap-2 text-xs">
-              <div class="space-y-0.5">
-                <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold ${isDel ? "bg-rose-100 text-rose-800" : "bg-slate-100 text-slate-800"}">
-                    ${escapeHtml(log.action)}
-                  </span>
-                  <strong class="text-slate-900">${escapeHtml(log.actor)}</strong>
-                </div>
-                <p class="text-slate-600">${escapeHtml(log.details)}</p>
+          <div class="py-3 flex flex-wrap items-start justify-between gap-2 text-xs">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold ${isDel ? "bg-rose-100 text-rose-800" : "bg-slate-100 text-slate-800"}">
+                  ${escapeHtml(log.action)}
+                </span>
+                <strong class="text-slate-900">${escapeHtml(log.actor)}</strong>
               </div>
-              <span class="text-[11px] text-slate-400 font-mono">${escapeHtml((log.timestamp || "").replace("T", " ").slice(0, 19))}</span>
+              <p class="text-slate-600">${escapeHtml(log.details)}</p>
             </div>
-          `;
+            <span class="text-[11px] text-slate-400 font-mono">${escapeHtml((log.timestamp || "").replace("T", " ").slice(0, 19))}</span>
+          </div>
+        `;
         })
         .join("");
     }
 
-    // =========================================================================
-    // 10. GLOBAL BINDINGS & BOOTSTRAP
-    // =========================================================================
     Object.assign(window, {
       switchAuthTab,
       handleStaffSignup,
