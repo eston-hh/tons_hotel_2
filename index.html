@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
- <title>Ton's Hotel — Operations & Finance Portal (v1.2)</title>
+ <title>Ton's Hotel — Operations & Finance Portal (v1.3)</title>
  <script src="https://cdn.tailwindcss.com"></script>
  <script src="https://unpkg.com/lucide@latest"></script>
  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
@@ -19,6 +19,22 @@
  ::-webkit-scrollbar-track { background: #f1f5f9; }
  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
  ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+ /* v1.3 Subtle UI Animations */
+ @keyframes fadeSlideIn {
+   from { opacity: 0; transform: translateY(8px); }
+   to { opacity: 1; transform: translateY(0); }
+ }
+ @keyframes popIn {
+   from { opacity: 0; transform: scale(0.96); }
+   to { opacity: 1; transform: scale(1); }
+ }
+ .anim-panel { animation: fadeSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+ .anim-pop { animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+ .card-lift { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+ .card-lift:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08); }
+ button { transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease; }
+ button:active:not(:disabled) { transform: scale(0.97); }
  </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
@@ -29,7 +45,7 @@
  <span id="cloudStatusDot" class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
  <span id="cloudStatusText">CONNECTING TO TON'S HOTEL CLOUD DATABASE...</span>
  </div>
- <span class="hidden sm:inline opacity-90">Till: 321668 • tons-hotel-juja • v1.2</span>
+ <span class="hidden sm:inline opacity-90">Till: 321668 • tons-hotel-juja • v1.3</span>
  </div>
 
  <!-- Toast Notification Container -->
@@ -37,7 +53,7 @@
 
  <!-- Receipt Preview Modal -->
  <div id="receiptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/80 backdrop-blur-xs p-4">
- <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full p-4 space-y-3">
+ <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full p-4 space-y-3 anim-pop">
  <div class="flex items-center justify-between border-b border-slate-100 pb-2">
  <h3 id="receiptModalTitle" class="text-sm font-extrabold text-slate-900">Wholesale Expense Receipt</h3>
  <button onclick="closeReceiptModal()" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
@@ -47,13 +63,13 @@
  <div class="flex justify-center bg-slate-100 rounded-xl p-2 max-h-[70vh] overflow-auto">
  <img id="receiptModalImg" src="" alt="Receipt Photo" class="max-w-full rounded-lg object-contain" />
  </div>
- <p class="text-[11px] text-slate-500 text-center">Stored for the current month only. Financial records remain permanently saved even after receipts are cleared.</p>
+ <p class="text-[11px] text-slate-500 text-center">CCTV-stamped receipts auto-expire after 30 days. Shift figures remain safely stored for 1 year.</p>
  </div>
  </div>
 
  <!-- Confirmation / Audit Modal -->
  <div id="appModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
- <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6 space-y-4">
+ <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6 space-y-4 anim-pop">
  <div class="flex items-start gap-3">
  <div id="modalIconWrap" class="p-2.5 rounded-xl bg-rose-100 text-rose-600 shrink-0">
  <i data-lucide="alert-triangle" class="w-5 h-5"></i>
@@ -64,12 +80,8 @@
  </div>
  </div>
  <div class="flex justify-end gap-2 pt-2">
- <button id="modalCancelBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-100 transition">
- Cancel
- </button>
- <button id="modalConfirmBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition">
- Confirm
- </button>
+ <button id="modalCancelBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-100">Cancel</button>
+ <button id="modalConfirmBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">Confirm</button>
  </div>
  </div>
  </div>
@@ -88,12 +100,12 @@
  Till: 321668
  </span>
  </div>
- <p class="text-xs text-slate-400">Operations, Shift Ledger &amp; Audit Portal • v1.2</p>
+ <p class="text-xs text-slate-400">Operations, Shift Ledger &amp; Audit Portal • v1.3</p>
  </div>
  </div>
 
  <div id="headerUserArea" class="hidden items-center gap-2.5">
- <button id="btnToggleBlurMoney" onclick="toggleBossMoneyBlur()" type="button" class="hidden px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold items-center gap-1.5 transition border border-slate-700">
+ <button id="btnToggleBlurMoney" onclick="toggleBossMoneyBlur()" type="button" class="hidden px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold items-center gap-1.5 border border-slate-700">
  <i id="blurIcon" data-lucide="eye-off" class="w-3.5 h-3.5"></i>
  <span id="blurBtnLabel">Blur Money</span>
  </button>
@@ -101,7 +113,7 @@
  <p id="headerUserName" class="text-sm font-bold text-white leading-tight"></p>
  <p id="headerUserRole" class="text-[11px] text-amber-400 font-medium"></p>
  </div>
- <button onclick="logoutUser()" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition border border-slate-700">
+ <button onclick="logoutUser()" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white text-xs font-semibold flex items-center gap-1.5 border border-slate-700">
  <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
  <span>Sign Out</span>
  </button>
@@ -113,18 +125,12 @@
  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
 
  <!-- VIEW 1: AUTHENTICATION -->
- <section id="authView" class="max-w-md mx-auto mt-4 sm:mt-8">
+ <section id="authView" class="max-w-md mx-auto mt-4 sm:mt-8 anim-panel">
  <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
  <div class="grid grid-cols-3 bg-slate-100 p-1.5 gap-1 border-b border-slate-200">
- <button id="tabStaffLogin" onclick="switchAuthTab('staffLogin')" type="button" class="py-2.5 px-2 rounded-xl text-xs font-bold transition bg-white text-slate-900 shadow-xs">
- Staff Sign In
- </button>
- <button id="tabStaffSignup" onclick="switchAuthTab('staffSignup')" type="button" class="py-2.5 px-2 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900">
- New Staff
- </button>
- <button id="tabBossLogin" onclick="switchAuthTab('bossLogin')" type="button" class="py-2.5 px-2 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900">
- Boss / Admin
- </button>
+ <button id="tabStaffLogin" onclick="switchAuthTab('staffLogin')" type="button" class="py-2.5 px-2 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-xs">Staff Sign In</button>
+ <button id="tabStaffSignup" onclick="switchAuthTab('staffSignup')" type="button" class="py-2.5 px-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900">New Staff</button>
+ <button id="tabBossLogin" onclick="switchAuthTab('bossLogin')" type="button" class="py-2.5 px-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900">Boss / Admin</button>
  </div>
 
  <div class="p-6 sm:p-8">
@@ -141,7 +147,7 @@
  <label class="block text-xs font-bold text-slate-700 mb-1.5">Personal Security Passcode</label>
  <input id="staffLoginPass" name="th_staff_secret_pass" type="password" autocomplete="new-password" required placeholder="Enter your passcode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
  </div>
- <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+ <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2">
  <i data-lucide="log-in" class="w-4 h-4 text-amber-400"></i>
  <span>Access Staff Workspace</span>
  </button>
@@ -172,7 +178,7 @@
  <label class="block text-xs font-bold text-slate-700 mb-1.5">Create Passcode (Min 6 characters)</label>
  <input id="signupPass" type="password" autocomplete="new-password" minlength="6" required placeholder="Choose a strong passcode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
  </div>
- <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-sm shadow-md transition">
+ <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-sm shadow-md">
  Submit Registration for Approval
  </button>
  </form>
@@ -183,7 +189,7 @@
  <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Management Command
  </div>
  <h2 class="text-xl font-extrabold text-slate-900">Boss / Admin Access</h2>
- <p class="text-xs text-slate-500 mt-1">Analytics, morning handover tracking, receipts &amp; audit</p>
+ <p class="text-xs text-slate-500 mt-1">Analytics, storage archive, receipts &amp; audit</p>
  </div>
  <div>
  <label class="block text-xs font-bold text-slate-700 mb-1.5">Admin ID</label>
@@ -193,7 +199,7 @@
  <label class="block text-xs font-bold text-slate-700 mb-1.5">Master Security Key</label>
  <input id="bossLoginPass" type="password" autocomplete="new-password" required placeholder="Enter master security key" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
  </div>
- <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+ <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
  <i data-lucide="key-round" class="w-4 h-4"></i>
  <span>Unlock Boss Command Center</span>
  </button>
@@ -208,39 +214,37 @@
  <!-- VIEW 2: WORKER / STAFF WORKSPACE -->
  <section id="workerView" class="hidden space-y-6">
  <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-xs">
- <button onclick="switchWorkerTab('newShift')" id="wTabNewShift" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition bg-slate-900 text-white">
+ <button onclick="switchWorkerTab('newShift')" id="wTabNewShift" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 bg-slate-900 text-white">
  <i data-lucide="file-plus-2" class="w-4 h-4 text-amber-400"></i>
  <span>Daily Shift Ledger</span>
  </button>
- <button onclick="switchWorkerTab('weeklyNight')" id="wTabWeeklyNight" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition text-slate-600 hover:bg-slate-100">
+ <button onclick="switchWorkerTab('weeklyNight')" id="wTabWeeklyNight" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 text-slate-600 hover:bg-slate-100">
  <i data-lucide="moon-star" class="w-4 h-4 text-indigo-600"></i>
  <span>Weekly Night Summary &amp; Send</span>
  </button>
- <button onclick="switchWorkerTab('myHistory')" id="wTabMyHistory" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition text-slate-600 hover:bg-slate-100">
+ <button onclick="switchWorkerTab('myHistory')" id="wTabMyHistory" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 text-slate-600 hover:bg-slate-100">
  <i data-lucide="history" class="w-4 h-4 text-emerald-600"></i>
  <span>My Submitted Shifts</span>
  </button>
- <button onclick="switchWorkerTab('leaveRequest')" id="wTabLeave" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition text-slate-600 hover:bg-slate-100">
+ <button onclick="switchWorkerTab('leaveRequest')" id="wTabLeave" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 text-slate-600 hover:bg-slate-100">
  <i data-lucide="calendar-off" class="w-4 h-4 text-amber-600"></i>
  <span>Request Leave</span>
  </button>
- <button onclick="switchWorkerTab('complaints')" id="wTabComplaints" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition text-slate-600 hover:bg-slate-100">
+ <button onclick="switchWorkerTab('complaints')" id="wTabComplaints" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 text-slate-600 hover:bg-slate-100">
  <i data-lucide="message-square-warning" class="w-4 h-4 text-rose-600"></i>
  <span>Report Issue</span>
  </button>
  </div>
 
  <!-- WORKER TAB 1: DAILY SHIFT LEDGER -->
- <div id="workerPanelNewShift" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+ <div id="workerPanelNewShift" class="grid grid-cols-1 lg:grid-cols-3 gap-6 anim-panel">
  <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
  <div>
  <h2 class="text-lg font-extrabold text-slate-900">Submit Shift Sales &amp; Cash Handover</h2>
  <p class="text-xs text-slate-500">M-Pesa Till: <strong>321668</strong> • Enter earnings, cash in hand, and expenses</p>
  </div>
- <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold">
- Restaurant Meals Only
- </span>
+ <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold">Restaurant Meals Only</span>
  </div>
 
  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -281,7 +285,7 @@
  <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Shift Expenses Log</h3>
  <p class="text-[11px] text-slate-500">Items bought during the shift (already subtracted manually from physical cash)</p>
  </div>
- <button onclick="addExpenseRow()" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1 transition">
+ <button onclick="addExpenseRow()" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1">
  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
  <span>Add Expense</span>
  </button>
@@ -289,17 +293,17 @@
  <div id="expenseRowsContainer" class="space-y-2"></div>
  </div>
 
- <!-- Optional Wholesale Receipt Photo Upload -->
+ <!-- Optional Wholesale Receipt Photo Upload (CCTV-Stamped!) -->
  <div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 space-y-2">
  <div class="flex flex-wrap items-center justify-between gap-2">
  <div>
- <label class="block text-xs font-extrabold text-slate-800">Wholesale Receipt Photo <span class="font-normal text-slate-500">(Optional)</span></label>
- <p class="text-[11px] text-slate-500">Auto-compressed for fast upload. Stored for the current month only.</p>
+ <label class="block text-xs font-extrabold text-slate-800">Wholesale Receipt Photo <span class="font-normal text-slate-500">(Optional • CCTV Timestamped)</span></label>
+ <p class="text-[11px] text-slate-500">Auto-stamped with live date &amp; time like CCTV footage. Stored for 30 days in Boss Storage.</p>
  </div>
  <input id="receiptFileInput" type="file" accept="image/*" capture="environment" onchange="handleReceiptFileChange(event)" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white hover:file:bg-slate-700" />
  </div>
  <div id="receiptPreviewWrap" class="hidden flex items-center gap-3 pt-1">
- <img id="receiptPreviewThumb" src="" alt="Preview" class="h-16 w-16 object-cover rounded-lg border border-slate-300" />
+ <img id="receiptPreviewThumb" src="" alt="Preview" class="h-20 w-28 object-cover rounded-lg border border-slate-300" />
  <div class="text-xs text-slate-600 flex-1">
  <span id="receiptSizeInfo" class="font-bold text-emerald-700 block">Receipt attached</span>
  <button onclick="clearDraftReceipt()" type="button" class="text-rose-600 hover:underline font-semibold mt-0.5">Remove photo</button>
@@ -309,7 +313,7 @@
 
  <div>
  <label class="block text-xs font-bold text-slate-700 mb-1.5">Handover Notes / Stock Remarks</label>
- <textarea id="shiftNotes" rows="2" placeholder="Any stock shortages, morning handover method (e.g. left in drawer / handed to Boss), or notes..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none"></textarea>
+ <textarea id="shiftNotes" rows="2" placeholder="Any stock shortages, morning handover method, or notes..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none"></textarea>
  </div>
  </div>
 
@@ -318,28 +322,14 @@
  <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-xl border border-slate-800 space-y-4">
  <div class="flex items-center justify-between border-b border-slate-800 pb-3">
  <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Live Shift Summary</span>
- <span id="liveShiftBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
- Night Shift
- </span>
+ <span id="liveShiftBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Night Shift</span>
  </div>
 
  <div class="space-y-2.5 text-sm">
- <div class="flex justify-between text-slate-300">
- <span>M-Pesa (321668):</span>
- <span id="summaryMpesa" class="font-bold text-emerald-400 tabular-nums">KES 0</span>
- </div>
- <div class="flex justify-between text-slate-300">
- <span>Physical Cash In Hand:</span>
- <span id="summaryCash" class="font-bold text-amber-300 tabular-nums">KES 0</span>
- </div>
- <div class="flex justify-between text-slate-300">
- <span>Net Meal Income:</span>
- <span id="summaryNetIncome" class="font-bold text-white tabular-nums">KES 0</span>
- </div>
- <div class="flex justify-between text-slate-300">
- <span>Shift Expenses Recorded:</span>
- <span id="summaryExpenses" class="font-bold text-rose-400 tabular-nums">KES 0</span>
- </div>
+ <div class="flex justify-between text-slate-300"><span>M-Pesa (321668):</span><span id="summaryMpesa" class="font-bold text-emerald-400 tabular-nums">KES 0</span></div>
+ <div class="flex justify-between text-slate-300"><span>Physical Cash In Hand:</span><span id="summaryCash" class="font-bold text-amber-300 tabular-nums">KES 0</span></div>
+ <div class="flex justify-between text-slate-300"><span>Net Meal Income:</span><span id="summaryNetIncome" class="font-bold text-white tabular-nums">KES 0</span></div>
+ <div class="flex justify-between text-slate-300"><span>Shift Expenses Recorded:</span><span id="summaryExpenses" class="font-bold text-rose-400 tabular-nums">KES 0</span></div>
  <div class="border-t border-slate-800 pt-2.5 flex justify-between items-center">
  <span class="text-xs font-bold uppercase text-slate-400">Total Gross Sales:</span>
  <span id="summaryTotalSales" class="text-base font-extrabold text-white tabular-nums">KES 0</span>
@@ -353,7 +343,7 @@
  </div>
  </div>
 
- <button onclick="confirmAndSubmitShift()" type="button" class="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-lg transition flex items-center justify-center gap-2">
+ <button onclick="confirmAndSubmitShift()" type="button" class="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-lg flex items-center justify-center gap-2">
  <i data-lucide="lock" class="w-4 h-4"></i>
  <span>Lock &amp; Submit Shift Record</span>
  </button>
@@ -362,7 +352,7 @@
  </div>
 
  <!-- WORKER TAB 2: WEEKLY NIGHT SUMMARY -->
- <div id="workerPanelWeeklyNight" class="hidden space-y-6">
+ <div id="workerPanelWeeklyNight" class="hidden space-y-6 anim-panel">
  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
  <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
  <div>
@@ -400,7 +390,7 @@
  </label>
  <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
  <span id="workerWeeklyRangeLabel" class="text-xs font-semibold text-amber-900"></span>
- <button id="btnSendWeeklyNightBoss" onclick="sendWeeklyNightSummaryToBoss()" disabled type="button" class="px-5 py-3 rounded-xl bg-emerald-600 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition flex items-center gap-2">
+ <button id="btnSendWeeklyNightBoss" onclick="sendWeeklyNightSummaryToBoss()" disabled type="button" class="px-5 py-3 rounded-xl bg-emerald-600 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center gap-2">
  <i data-lucide="send" class="w-4 h-4"></i>
  <span>Send Weekly Night Report to Boss (WhatsApp)</span>
  </button>
@@ -410,7 +400,7 @@
  </div>
 
  <!-- WORKER TAB 3: MY SUBMITTED SHIFTS -->
- <div id="workerPanelMyHistory" class="hidden space-y-4">
+ <div id="workerPanelMyHistory" class="hidden space-y-4 anim-panel">
  <div class="bg-white rounded-2xl border border-slate-200 p-5">
  <h2 class="text-lg font-extrabold text-slate-900">My Locked Shift Records</h2>
  <p class="text-xs text-slate-500">Tap WhatsApp Handover to send the morning summary to the Boss</p>
@@ -419,7 +409,7 @@
  </div>
 
  <!-- WORKER TAB 4: LEAVE REQUEST -->
- <div id="workerPanelLeave" class="hidden max-w-2xl bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
+ <div id="workerPanelLeave" class="hidden max-w-2xl bg-white rounded-2xl border border-slate-200 p-6 space-y-5 anim-panel">
  <div>
  <h2 class="text-lg font-extrabold text-slate-900">Submit Leave / Off-Day Request</h2>
  <p class="text-xs text-slate-500">Goes directly to Management for approval</p>
@@ -430,13 +420,13 @@
  <div><label class="block text-xs font-bold text-slate-700 mb-1.5">End Date</label><input id="leaveEnd" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" /></div>
  </div>
  <div><label class="block text-xs font-bold text-slate-700 mb-1.5">Reason &amp; Coverage Plan</label><textarea id="leaveReason" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea></div>
- <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">Submit Leave Request</button>
+ <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm">Submit Leave Request</button>
  </form>
  <div id="workerLeaveHistory" class="pt-4 border-t border-slate-100 space-y-2"></div>
  </div>
 
  <!-- WORKER TAB 5: COMPLAINTS -->
- <div id="workerPanelComplaints" class="hidden max-w-2xl bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
+ <div id="workerPanelComplaints" class="hidden max-w-2xl bg-white rounded-2xl border border-slate-200 p-6 space-y-5 anim-panel">
  <div>
  <h2 class="text-lg font-extrabold text-slate-900">Report Operational Issue</h2>
  <p class="text-xs text-slate-500">Report equipment faults, supply shortages, or shift concerns</p>
@@ -452,7 +442,7 @@
  </select>
  </div>
  <div><label class="block text-xs font-bold text-slate-700 mb-1.5">Details</label><textarea id="complaintDetails" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea></div>
- <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">Send Report</button>
+ <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">Send Report</button>
  </form>
  </div>
  </section>
@@ -460,39 +450,43 @@
  <!-- VIEW 3: BOSS / ADMIN COMMAND CENTER -->
  <section id="bossView" class="hidden space-y-6">
  <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-xs">
- <button onclick="switchBossTab('dailyAudit')" id="bTabDailyAudit" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition bg-slate-900 text-white">
+ <button onclick="switchBossTab('dailyAudit')" id="bTabDailyAudit" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 bg-slate-900 text-white">
  <i data-lucide="clipboard-check" class="w-4 h-4 text-amber-400"></i>
  <span>Daily Shift Audit</span>
  </button>
- <button onclick="switchBossTab('weeklyNightCol')" id="bTabWeeklyNight" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition text-slate-600 hover:bg-slate-100">
+ <button onclick="switchBossTab('weeklyNightCol')" id="bTabWeeklyNight" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 text-slate-600 hover:bg-slate-100">
  <i data-lucide="moon" class="w-4 h-4 text-indigo-600"></i>
  <span>Weekly Night Shifts</span>
  </button>
- <button onclick="switchBossTab('analytics')" id="bTabAnalytics" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition text-slate-600 hover:bg-slate-100">
+ <button onclick="switchBossTab('analytics')" id="bTabAnalytics" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 text-slate-600 hover:bg-slate-100">
  <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-600"></i>
  <span>Analytics, Graphs &amp; Tools</span>
  </button>
- <button onclick="switchBossTab('handover')" id="bTabHandover" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition text-slate-600 hover:bg-slate-100">
+ <button onclick="switchBossTab('storage')" id="bTabStorage" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 text-slate-600 hover:bg-slate-100">
+ <i data-lucide="hard-drive" class="w-4 h-4 text-violet-600"></i>
+ <span>Storage &amp; Archives</span>
+ </button>
+ <button onclick="switchBossTab('handover')" id="bTabHandover" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 text-slate-600 hover:bg-slate-100">
  <i data-lucide="wallet" class="w-4 h-4 text-amber-600"></i>
  <span>Morning Handover</span>
  </button>
- <button onclick="switchBossTab('staffMgmt')" id="bTabStaff" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition text-slate-600 hover:bg-slate-100">
+ <button onclick="switchBossTab('staffMgmt')" id="bTabStaff" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 text-slate-600 hover:bg-slate-100">
  <i data-lucide="users" class="w-4 h-4 text-sky-600"></i>
  <span>Staff Approvals</span>
  <span id="pendingStaffBadge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px]">0</span>
  </button>
- <button onclick="switchBossTab('inbox')" id="bTabInbox" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition text-slate-600 hover:bg-slate-100">
+ <button onclick="switchBossTab('inbox')" id="bTabInbox" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 text-slate-600 hover:bg-slate-100">
  <i data-lucide="inbox" class="w-4 h-4 text-amber-600"></i>
  <span>Leaves &amp; Issues</span>
  </button>
- <button onclick="switchBossTab('security')" id="bTabSecurity" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition text-slate-600 hover:bg-slate-100">
+ <button onclick="switchBossTab('security')" id="bTabSecurity" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 text-slate-600 hover:bg-slate-100">
  <i data-lucide="shield-alert" class="w-4 h-4 text-rose-600"></i>
  <span>Security &amp; Audit</span>
  </button>
  </div>
 
  <!-- BOSS TAB 1: DAILY SHIFT AUDIT -->
- <div id="bossPanelDailyAudit" class="space-y-6">
+ <div id="bossPanelDailyAudit" class="space-y-6 anim-panel">
  <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-4">
  <div>
  <h2 class="text-lg font-extrabold text-slate-900">Daily Shift Audit &amp; Book Verification</h2>
@@ -505,8 +499,8 @@
  <option value="Night Shift">Night Shift (11 PM – 7 AM)</option>
  <option value="Day Shift">Day Shift (7 AM – 11 PM)</option>
  </select>
- <button onclick="clearBossDateFilter()" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Show All Dates</button>
- <button onclick="promptCleanupOldReceipts()" type="button" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition">Clear Old Receipts</button>
+ <button onclick="clearBossDateFilter()" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Show All Dates</button>
+ <button onclick="promptCleanupOldReceipts()" type="button" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">Clear Old Receipts</button>
  </div>
  </div>
  <div id="bossDailySummaryStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
@@ -514,7 +508,7 @@
  </div>
 
  <!-- BOSS TAB 2: WEEKLY NIGHT SHIFTS -->
- <div id="bossPanelWeeklyNightCol" class="hidden space-y-6">
+ <div id="bossPanelWeeklyNightCol" class="hidden space-y-6 anim-panel">
  <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-6">
  <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
  <div>
@@ -550,57 +544,70 @@
  </div>
  </div>
 
- <!-- BOSS TAB 3: UPGRADED ANALYTICS, GRAPHS & TOOLS -->
- <div id="bossPanelAnalytics" class="hidden space-y-6">
+ <!-- BOSS TAB 3: ANALYTICS, GRAPHS & TOOLS -->
+ <div id="bossPanelAnalytics" class="hidden space-y-6 anim-panel">
  <div id="bossAllTimeKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+ <!-- Monthly Profit vs Last Month Comparison -->
+ <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 card-lift">
+ <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+ <div>
+ <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+ <i data-lucide="trending-up" class="w-4 h-4 text-emerald-600"></i>
+ Monthly Profit Comparison (vs. Previous Month)
+ </h3>
+ <p class="text-[11px] text-slate-500">Net Profit = M-Pesa + Cash Handed In − Shift Expenses</p>
+ </div>
+ <select id="profitMonthSelect" onchange="renderBossAnalytics()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white text-slate-800"></select>
+ </div>
+ <div id="monthProfitComparisonGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+ </div>
+
+ <!-- Monthly Interactive Graph Section (4 Toggle Views) -->
+ <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 card-lift">
+ <div class="flex flex-wrap items-center justify-between gap-3">
+ <div>
+ <h3 class="text-sm font-extrabold text-slate-900">Monthly Performance Graph</h3>
+ <p class="text-[11px] text-slate-500">Switch between M-Pesa, Expenses, Cash, or All Together across months</p>
+ </div>
+ <div class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl">
+ <button onclick="setMonthlyChartMode('all')" id="mChartBtnAll" type="button" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 text-white">All Together</button>
+ <button onclick="setMonthlyChartMode('mpesa')" id="mChartBtnMpesa" type="button" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900">M-Pesa</button>
+ <button onclick="setMonthlyChartMode('expenses')" id="mChartBtnExpenses" type="button" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900">Expenses</button>
+ <button onclick="setMonthlyChartMode('cash')" id="mChartBtnCash" type="button" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900">Cash</button>
+ </div>
+ </div>
+ <div class="h-72 relative">
+ <canvas id="monthlyBreakdownChart"></canvas>
+ </div>
+ </div>
 
  <!-- Graphs Row -->
  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
- <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+ <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 card-lift">
  <div>
  <h3 class="text-sm font-extrabold text-slate-900">14-Day Sales &amp; Cash Trend</h3>
  <p class="text-[11px] text-slate-500">Compare M-Pesa (Till 321668), Cash Handed In &amp; Gross Sales</p>
  </div>
- <div class="h-64 relative">
- <canvas id="salesTrendChart"></canvas>
+ <div class="h-64 relative"><canvas id="salesTrendChart"></canvas></div>
  </div>
- </div>
- <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+ <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 card-lift">
  <div>
  <h3 class="text-sm font-extrabold text-slate-900">Staff Performance vs. Expenses</h3>
  <p class="text-[11px] text-slate-500">Total Gross Sales generated vs. Shift Expenses claimed</p>
  </div>
- <div class="h-64 relative">
- <canvas id="staffPerfChart"></canvas>
- </div>
+ <div class="h-64 relative"><canvas id="staffPerfChart"></canvas></div>
  </div>
  </div>
 
- <!-- Lowest Sales Nights & Negative Outcomes Detectors -->
+ <!-- Lowest Sales Nights & Negative Outcomes -->
  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
  <div class="bg-white rounded-2xl border border-rose-200 p-5 space-y-3">
- <div class="flex items-center justify-between">
- <div>
- <h3 class="text-sm font-extrabold text-rose-900 flex items-center gap-1.5">
- <i data-lucide="trending-down" class="w-4 h-4 text-rose-600"></i>
- Lowest-Sales Night Shifts
- </h3>
- <p class="text-[11px] text-slate-500">Automatically flags your 5 lowest-revenue nights for review</p>
- </div>
- </div>
+ <h3 class="text-sm font-extrabold text-rose-900 flex items-center gap-1.5"><i data-lucide="trending-down" class="w-4 h-4 text-rose-600"></i>Lowest-Sales Night Shifts</h3>
  <div id="lowestNightsList" class="divide-y divide-slate-100 text-xs"></div>
  </div>
-
  <div class="bg-white rounded-2xl border border-amber-200 p-5 space-y-3">
- <div class="flex items-center justify-between">
- <div>
- <h3 class="text-sm font-extrabold text-amber-900 flex items-center gap-1.5">
- <i data-lucide="alert-octagon" class="w-4 h-4 text-amber-600"></i>
- Weekly Negative Outcomes Watchlist
- </h3>
- <p class="text-[11px] text-slate-500">Staff ranked by unverified entries, high expense ratio (&gt;25%) &amp; low nights this week</p>
- </div>
- </div>
+ <h3 class="text-sm font-extrabold text-amber-900 flex items-center gap-1.5"><i data-lucide="alert-octagon" class="w-4 h-4 text-amber-600"></i>Weekly Negative Outcomes Watchlist</h3>
  <div id="negativeOutcomesList" class="divide-y divide-slate-100 text-xs"></div>
  </div>
  </div>
@@ -627,12 +634,68 @@
  </div>
  </div>
 
- <!-- BOSS TAB 4: MORNING HANDOVER TRACKER -->
- <div id="bossPanelHandover" class="hidden space-y-6">
+ <!-- BOSS TAB 4: NEW STORAGE & ARCHIVES SECTION (1-Yr Data + 30-Day Photos) -->
+ <div id="bossPanelStorage" class="hidden space-y-6 anim-panel">
+ <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="storageSummaryKpis"></div>
+
+ <!-- Photo Receipts Vault (Auto-delete in 30 days) -->
+ <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+ <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+ <div>
+ <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+ <i data-lucide="camera" class="w-4 h-4 text-violet-600"></i>
+ Receipt Photos Vault (Auto-deletes after 30 days)
+ </h2>
+ <p class="text-xs text-slate-500">All employee-submitted wholesale receipt photos with CCTV date/time stamps.</p>
+ </div>
+ <button onclick="promptCleanupExpiredPhotos30()" type="button" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold flex items-center gap-1.5">
+ <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+ <span>Clean Photos &gt; 30 Days</span>
+ </button>
+ </div>
+ <div id="storagePhotoGallery" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+ </div>
+
+ <!-- Shift Data Archive (Auto-delete after 1 year / 365 days) -->
+ <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+ <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+ <div>
+ <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+ <i data-lucide="database" class="w-4 h-4 text-sky-600"></i>
+ Shift Data Archive (Auto-deletes after 1 Year / 365 days)
+ </h2>
+ <p class="text-xs text-slate-500">Zero-data-loss safeguard: automatic deletion of 1-year-old records is <strong>manual by default</strong> unless you run cleanup below.</p>
+ </div>
+ <button onclick="promptCleanupExpiredRecords365()" type="button" class="px-3.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold flex items-center gap-1.5">
+ <i data-lucide="archive-x" class="w-3.5 h-3.5"></i>
+ <span>Purge Records &gt; 1 Year</span>
+ </button>
+ </div>
+ <div class="overflow-x-auto border border-slate-200 rounded-xl">
+ <table class="w-full text-left border-collapse text-xs">
+ <thead>
+ <tr class="bg-slate-900 text-white uppercase text-[11px]">
+ <th class="py-3 px-4">Date</th>
+ <th class="py-3 px-4">Shift</th>
+ <th class="py-3 px-4">Staff</th>
+ <th class="py-3 px-4 text-right">M-Pesa</th>
+ <th class="py-3 px-4 text-right">Cash</th>
+ <th class="py-3 px-4 text-right">Expenses</th>
+ <th class="py-3 px-4 text-center">Age / Retention</th>
+ </tr>
+ </thead>
+ <tbody id="storageDataArchiveBody" class="divide-y divide-slate-200"></tbody>
+ </table>
+ </div>
+ </div>
+ </div>
+
+ <!-- BOSS TAB 5: MORNING HANDOVER TRACKER -->
+ <div id="bossPanelHandover" class="hidden space-y-6 anim-panel">
  <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
  <div>
  <h2 class="text-lg font-extrabold text-slate-900">Morning Cash Handover Tracker</h2>
- <p class="text-xs text-slate-500">Track exactly which shifts' cash has been physically received by the Boss in the morning vs. still pending.</p>
+ <p class="text-xs text-slate-500">Track which shifts' cash has been physically received by the Boss in the morning vs. still pending.</p>
  </div>
  <div id="handoverKpis" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
  <div class="overflow-x-auto border border-slate-200 rounded-xl">
@@ -653,16 +716,16 @@
  </div>
  </div>
 
- <!-- BOSS TAB 5: STAFF APPROVALS -->
- <div id="bossPanelStaff" class="hidden space-y-6">
+ <!-- BOSS TAB 6: STAFF APPROVALS -->
+ <div id="bossPanelStaff" class="hidden space-y-6 anim-panel">
  <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
  <h2 class="text-lg font-extrabold text-slate-900">Staff Accounts &amp; Onboarding Approvals</h2>
  <div id="bossStaffList" class="divide-y divide-slate-200"></div>
  </div>
  </div>
 
- <!-- BOSS TAB 6: LEAVES & ISSUES -->
- <div id="bossPanelInbox" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+ <!-- BOSS TAB 7: LEAVES & ISSUES -->
+ <div id="bossPanelInbox" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6 anim-panel">
  <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
  <h3 class="text-base font-extrabold text-slate-900">Staff Leave Requests</h3>
  <div id="bossLeavesList" class="space-y-3"></div>
@@ -673,15 +736,15 @@
  </div>
  </div>
 
- <!-- BOSS TAB 7: SECURITY & AUDIT LOG -->
- <div id="bossPanelSecurity" class="hidden space-y-6">
+ <!-- BOSS TAB 8: SECURITY & AUDIT LOG -->
+ <div id="bossPanelSecurity" class="hidden space-y-6 anim-panel">
  <div class="bg-white rounded-2xl border border-slate-200 p-6 max-w-xl space-y-4">
  <h3 class="text-base font-extrabold text-slate-900">Change Boss / Admin Master Password</h3>
  <form onsubmit="handleAdminPasswordChange(event)" autocomplete="off" class="space-y-3.5">
  <div><label class="block text-xs font-bold text-slate-700 mb-1">Current Master Password</label><input id="secCurrentPass" type="password" autocomplete="new-password" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" /></div>
  <div><label class="block text-xs font-bold text-slate-700 mb-1">New Master Password (Min 8 characters)</label><input id="secNewPass" type="password" autocomplete="new-password" minlength="8" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" /></div>
  <div><label class="block text-xs font-bold text-slate-700 mb-1">Confirm New Master Password</label><input id="secConfirmPass" type="password" autocomplete="new-password" minlength="8" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" /></div>
- <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-extrabold text-xs sm:text-sm transition">Update Master Security Key</button>
+ <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-extrabold text-xs sm:text-sm">Update Master Security Key</button>
  </form>
  </div>
  <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
@@ -713,12 +776,13 @@
  const MPESA_TILL = "321668";
 
  let app = null, auth = null, db = null, isCloudConnected = false;
- let salesTrendChartInstance = null, staffPerfChartInstance = null;
+ let salesTrendChartInstance = null, staffPerfChartInstance = null, monthlyChartInstance = null;
 
  const state = {
  currentUser: null,
  adminPasswordHash: "",
  moneyBlurred: false,
+ monthlyChartMode: "all",
  staff: [],
  shifts: [],
  leaves: [],
@@ -762,6 +826,21 @@
  const now = new Date();
  const eat = new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 3 * 3600000);
  return `${eat.getFullYear()}-${String(eat.getMonth() + 1).padStart(2, "0")}-${String(eat.getDate()).padStart(2, "0")}`;
+ }
+
+ function getCCTVTimestampString() {
+ const now = new Date();
+ const eat = new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 3 * 3600000);
+ const pad = (n) => String(n).padStart(2, "0");
+ const days = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+ return `${eat.getFullYear()}-${pad(eat.getMonth() + 1)}-${pad(eat.getDate())} ${days[eat.getDay()]} ${pad(eat.getHours())}:${pad(eat.getMinutes())}:${pad(eat.getSeconds())}`;
+ }
+
+ function daysAgoFromToday(ymd) {
+ if (!ymd) return 0;
+ const today = parseLocalDate(getTodayEAT());
+ const dt = parseLocalDate(ymd);
+ return Math.max(0, Math.floor((today - dt) / 86400000));
  }
 
  function parseLocalDate(ymd) {
@@ -810,7 +889,7 @@
  info: "bg-slate-900 text-white border-slate-700"
  };
  const el = document.createElement("div");
- el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold transition-all ${colors[type] || colors.info}`;
+ el.className = `pointer-events-auto anim-pop px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold ${colors[type] || colors.info}`;
  el.textContent = message;
  container.appendChild(el);
  setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 300); }, 4000);
@@ -823,8 +902,8 @@
  const confirmBtn = document.getElementById("modalConfirmBtn");
  confirmBtn.textContent = confirmLabel;
  confirmBtn.className = isDanger
- ? "px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition"
- : "px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition";
+ ? "px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700"
+ : "px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700";
  modal.classList.remove("hidden"); modal.classList.add("flex");
  const close = () => { modal.classList.add("hidden"); modal.classList.remove("flex"); };
  document.getElementById("modalCancelBtn").onclick = close;
@@ -845,6 +924,7 @@
  modal.classList.add("hidden"); modal.classList.remove("flex");
  }
 
+ // CCTV-style Date & Time Watermark baked directly onto receipt image
  function handleReceiptFileChange(e) {
  const file = e.target.files && e.target.files[0];
  if (!file) return;
@@ -852,17 +932,35 @@
  reader.onload = (ev) => {
  const img = new Image();
  img.onload = () => {
- const maxW = 600;
+ const maxW = 700;
  const scale = img.width > maxW ? maxW / img.width : 1;
+ const w = Math.round(img.width * scale);
+ const h = Math.round(img.height * scale);
  const canvas = document.createElement("canvas");
- canvas.width = Math.round(img.width * scale);
- canvas.height = Math.round(img.height * scale);
- canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
- const compressed = canvas.toDataURL("image/jpeg", 0.6);
+ canvas.width = w; canvas.height = h;
+ const ctx = canvas.getContext("2d");
+ ctx.drawImage(img, 0, 0, w, h);
+
+ // CCTV Top OSD Bar
+ const fontSize = Math.max(12, Math.round(w * 0.028));
+ ctx.font = `bold ${fontSize}px "Courier New", monospace`;
+ const topLeftText = getCCTVTimestampString();
+ const topRightText = `TON'S HOTEL  TILL:${MPESA_TILL}`;
+ const barH = fontSize + 14;
+ ctx.fillStyle = "rgba(0, 0, 0, 0.58)";
+ ctx.fillRect(0, 0, w, barH);
+ ctx.fillStyle = "#ffffff";
+ ctx.textBaseline = "middle";
+ ctx.textAlign = "left";
+ ctx.fillText(topLeftText, 10, barH / 2);
+ ctx.textAlign = "right";
+ ctx.fillText(topRightText, w - 10, barH / 2);
+
+ const compressed = canvas.toDataURL("image/jpeg", 0.62);
  state.draftReceiptBase64 = compressed;
  const kb = Math.round((compressed.length * 0.75) / 1024);
  document.getElementById("receiptPreviewThumb").src = compressed;
- document.getElementById("receiptSizeInfo").textContent = `Receipt attached (~${kb} KB compressed)`;
+ document.getElementById("receiptSizeInfo").textContent = `CCTV-stamped receipt attached (~${kb} KB)`;
  document.getElementById("receiptPreviewWrap").classList.remove("hidden");
  };
  img.src = ev.target.result;
@@ -876,44 +974,31 @@
  document.getElementById("receiptPreviewWrap").classList.add("hidden");
  }
 
- // Blur Money Toggle (Boss Privacy)
  function toggleBossMoneyBlur() {
  state.moneyBlurred = !state.moneyBlurred;
  const bossView = document.getElementById("bossView");
  const label = document.getElementById("blurBtnLabel");
- if (state.moneyBlurred) {
- bossView.classList.add("money-blurred");
- label.textContent = "Show Money";
- } else {
- bossView.classList.remove("money-blurred");
- label.textContent = "Blur Money";
- }
+ if (state.moneyBlurred) { bossView.classList.add("money-blurred"); label.textContent = "Show Money"; }
+ else { bossView.classList.remove("money-blurred"); label.textContent = "Blur Money"; }
  }
 
- // Cloud Sync (NO destructive resets, preserves all records)
  function updateCloudBanner(connected, msg) {
  isCloudConnected = connected;
  const bar = document.getElementById("cloudStatusBar");
  const dot = document.getElementById("cloudStatusDot");
  document.getElementById("cloudStatusText").textContent = msg;
- if (connected) {
- bar.className = "bg-emerald-700 text-white text-xs font-semibold px-4 py-2 flex items-center justify-between gap-2 transition-colors";
- dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-300";
- } else {
- bar.className = "bg-rose-700 text-white text-xs font-semibold px-4 py-2 flex items-center justify-between gap-2 transition-colors";
- dot.className = "w-2.5 h-2.5 rounded-full bg-amber-300";
- }
+ bar.className = connected
+ ? "bg-emerald-700 text-white text-xs font-semibold px-4 py-2 flex items-center justify-between gap-2 transition-colors"
+ : "bg-rose-700 text-white text-xs font-semibold px-4 py-2 flex items-center justify-between gap-2 transition-colors";
+ dot.className = connected ? "w-2.5 h-2.5 rounded-full bg-emerald-300" : "w-2.5 h-2.5 rounded-full bg-amber-300";
  }
 
  function saveLocalBackup() {
  try {
  localStorage.setItem("tons_hotel_cache_v12", JSON.stringify({
  adminPasswordHash: state.adminPasswordHash,
- staff: state.staff,
- shifts: state.shifts,
- leaves: state.leaves,
- complaints: state.complaints,
- auditLogs: state.auditLogs
+ staff: state.staff, shifts: state.shifts, leaves: state.leaves,
+ complaints: state.complaints, auditLogs: state.auditLogs
  }));
  } catch (_) {}
  }
@@ -935,11 +1020,8 @@
  async function writeAuditLog(action, actor, details) {
  const id = "AUD-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
  const entry = { id, action, actor, details, timestamp: new Date().toISOString() };
- state.auditLogs.unshift(entry);
- saveLocalBackup();
- if (db && isCloudConnected) {
- try { await setDoc(doc(db, "audit_logs", id), entry); } catch (_) {}
- }
+ state.auditLogs.unshift(entry); saveLocalBackup();
+ if (db && isCloudConnected) { try { await setDoc(doc(db, "audit_logs", id), entry); } catch (_) {} }
  }
 
  async function initFirebaseSync() {
@@ -962,60 +1044,69 @@
  state.adminPasswordHash = settingsSnap.data().adminPasswordHash;
  }
 
- onSnapshot(settingsRef, (snap) => {
- if (snap.exists() && snap.data().adminPasswordHash) { state.adminPasswordHash = snap.data().adminPasswordHash; saveLocalBackup(); }
- });
- onSnapshot(collection(db, "staff"), (snap) => {
- state.staff = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
- saveLocalBackup(); refreshActiveViews();
- });
+ onSnapshot(settingsRef, (snap) => { if (snap.exists() && snap.data().adminPasswordHash) { state.adminPasswordHash = snap.data().adminPasswordHash; saveLocalBackup(); } });
+ onSnapshot(collection(db, "staff"), (snap) => { state.staff = snap.docs.map((d) => ({ id: d.id, ...d.data() })); saveLocalBackup(); refreshActiveViews(); });
  onSnapshot(collection(db, "shifts"), (snap) => {
  state.shifts = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
  .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || "").localeCompare(a.createdAt || ""));
  saveLocalBackup(); refreshActiveViews();
  });
- onSnapshot(collection(db, "leaves"), (snap) => {
- state.leaves = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
- saveLocalBackup(); refreshActiveViews();
- });
- onSnapshot(collection(db, "complaints"), (snap) => {
- state.complaints = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
- saveLocalBackup(); refreshActiveViews();
- });
- onSnapshot(collection(db, "audit_logs"), (snap) => {
- state.auditLogs = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.timestamp || "").localeCompare(a.timestamp || ""));
- saveLocalBackup(); refreshActiveViews();
- });
+ onSnapshot(collection(db, "leaves"), (snap) => { state.leaves = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")); saveLocalBackup(); refreshActiveViews(); });
+ onSnapshot(collection(db, "complaints"), (snap) => { state.complaints = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")); saveLocalBackup(); refreshActiveViews(); });
+ onSnapshot(collection(db, "audit_logs"), (snap) => { state.auditLogs = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.timestamp || "").localeCompare(a.timestamp || "")); saveLocalBackup(); refreshActiveViews(); });
  } catch (err) {
  console.error(err);
  updateCloudBanner(false, "OFFLINE FALLBACK — CHECK INTERNET");
  }
  }
 
- // Clear ONLY receiptPhoto images older than current month (NEVER deletes shifts!)
- function promptCleanupOldReceipts() {
- const currentMonth = getTodayEAT().slice(0, 7); // YYYY-MM
- const oldWithPhotos = state.shifts.filter((s) => s.receiptPhoto && s.date && s.date.slice(0, 7) < currentMonth);
- if (oldWithPhotos.length === 0) {
- showToast(`No old receipt photos found before ${currentMonth}. All records intact.`, "info");
+ // Cleanup helpers (ONLY touch items older than policy window, always ask Boss first)
+ function promptCleanupOldReceipts() { promptCleanupExpiredPhotos30(); }
+
+ function promptCleanupExpiredPhotos30() {
+ const oldWithPhotos = state.shifts.filter((s) => s.receiptPhoto && daysAgoFromToday(s.date) >= 30);
+ if (!oldWithPhotos.length) {
+ showToast("No receipt photos are older than 30 days. Everything is fresh.", "info");
  return;
  }
  openConfirmModal({
- title: "Clear Prior Months' Receipt Photos?",
- message: `Found ${oldWithPhotos.length} receipt photo(s) from before ${currentMonth}. Only the photo attachments will be removed to save space — ALL shift numbers, dates, and records remain 100% permanently saved.`,
- confirmLabel: "Clear Photos Only",
+ title: "Clear Receipt Photos Older Than 30 Days?",
+ message: `Found ${oldWithPhotos.length} photo(s) aged 30+ days. Only the image files will be removed — ALL shift numbers, dates, and money totals remain untouched.`,
+ confirmLabel: "Clear Expired Photos",
  isDanger: false,
  onConfirm: async () => {
  for (const s of oldWithPhotos) {
  s.receiptPhoto = "";
- if (db && isCloudConnected) {
- try { await updateDoc(doc(db, "shifts", s.id), { receiptPhoto: "" }); } catch (_) {}
- }
+ if (db && isCloudConnected) { try { await updateDoc(doc(db, "shifts", s.id), { receiptPhoto: "" }); } catch (_) {} }
  }
  saveLocalBackup();
- await writeAuditLog("OLD_RECEIPTS_CLEARED", "Boss / Owner", `Cleared ${oldWithPhotos.length} receipt photo(s) prior to ${currentMonth}. All shift records preserved.`);
+ await writeAuditLog("PHOTOS_30D_CLEARED", "Boss / Owner", `Cleared ${oldWithPhotos.length} receipt photo(s) older than 30 days.`);
  refreshActiveViews();
- showToast(`Cleared ${oldWithPhotos.length} old receipt photo(s). All shift records preserved!`, "success");
+ showToast(`Cleared ${oldWithPhotos.length} expired receipt photo(s).`, "success");
+ }
+ });
+ }
+
+ function promptCleanupExpiredRecords365() {
+ const oldShifts = state.shifts.filter((s) => daysAgoFromToday(s.date) >= 365);
+ if (!oldShifts.length) {
+ showToast("No shift records are older than 1 year (365 days). Nothing to purge.", "info");
+ return;
+ }
+ openConfirmModal({
+ title: "Purge Shift Records Older Than 1 Year?",
+ message: `Permanently delete ${oldShifts.length} shift record(s) older than 365 days from Firestore and local backup?`,
+ confirmLabel: "Purge 1-Year+ Records",
+ isDanger: true,
+ onConfirm: async () => {
+ for (const s of oldShifts) {
+ if (db && isCloudConnected) { try { await deleteDoc(doc(db, "shifts", s.id)); } catch (_) {} }
+ }
+ state.shifts = state.shifts.filter((s) => daysAgoFromToday(s.date) < 365);
+ saveLocalBackup();
+ await writeAuditLog("RECORDS_365D_PURGED", "Boss / Owner", `Purged ${oldShifts.length} shift record(s) older than 365 days.`);
+ refreshActiveViews();
+ showToast(`Purged ${oldShifts.length} record(s) older than 1 year.`, "success");
  }
  });
  }
@@ -1029,6 +1120,7 @@
  renderBossDailyAudit();
  renderBossWeeklyNight();
  renderBossAnalytics();
+ renderBossStorage();
  renderBossHandover();
  renderBossStaffList();
  renderBossInbox();
@@ -1042,7 +1134,7 @@
  ["staffLogin", "staffSignup", "bossLogin"].forEach((t) => {
  const btn = document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1));
  const form = document.getElementById("form" + t.charAt(0).toUpperCase() + t.slice(1));
- btn.className = t === tab ? "py-2.5 px-2 rounded-xl text-xs font-bold transition bg-white text-slate-900 shadow-xs" : "py-2.5 px-2 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900";
+ btn.className = t === tab ? "py-2.5 px-2 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-xs" : "py-2.5 px-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900";
  form.classList.toggle("hidden", t !== tab);
  });
  }
@@ -1087,7 +1179,7 @@
  if (enteredHash !== (state.adminPasswordHash || defaultHash)) { showToast("Incorrect Master Security Key.", "error"); return; }
  state.currentUser = { id: "BOSS-001", name: "Boss / Owner", phone: BOSS_PHONE_DISPLAY, role: "admin" };
  document.getElementById("bossLoginPass").value = "";
- await writeAuditLog("BOSS_LOGIN", "Boss / Owner", "Unlocked Boss Command Center (v1.2).");
+ await writeAuditLog("BOSS_LOGIN", "Boss / Owner", "Unlocked Boss Command Center (v1.3).");
  enterWorkspace();
  }
 
@@ -1113,7 +1205,7 @@
  blurBtn.classList.remove("hidden"); blurBtn.classList.add("flex");
  document.getElementById("workerView").classList.add("hidden");
  document.getElementById("bossView").classList.remove("hidden");
- document.getElementById("adminDateFilter").value = today;
+ document.getElementById("adminDateFilter").value = "";
  document.getElementById("bossWeekPicker").value = monday;
  switchBossTab("dailyAudit");
  }
@@ -1121,8 +1213,7 @@
  }
 
  function logoutUser() {
- state.currentUser = null;
- state.moneyBlurred = false;
+ state.currentUser = null; state.moneyBlurred = false;
  document.getElementById("bossView").classList.remove("money-blurred");
  document.getElementById("workerView").classList.add("hidden");
  document.getElementById("bossView").classList.add("hidden");
@@ -1141,7 +1232,7 @@
  complaints: ["wTabComplaints", "workerPanelComplaints"]
  };
  Object.entries(map).forEach(([k, [b, p]]) => {
- document.getElementById(b).className = k === tab ? "px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition bg-slate-900 text-white" : "px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition text-slate-600 hover:bg-slate-100";
+ document.getElementById(b).className = k === tab ? "px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 bg-slate-900 text-white" : "px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 text-slate-600 hover:bg-slate-100";
  document.getElementById(p).classList.toggle("hidden", k !== tab);
  });
  if (tab === "weeklyNight") renderWorkerWeeklyNight();
@@ -1150,10 +1241,7 @@
  if (window.lucide) lucide.createIcons();
  }
 
- function updateShiftTimePreview() {
- document.getElementById("liveShiftBadge").textContent = document.getElementById("shiftType").value;
- }
-
+ function updateShiftTimePreview() { document.getElementById("liveShiftBadge").textContent = document.getElementById("shiftType").value; }
  function addExpenseRow() { state.draftExpenses.push({ item: "", amount: 0 }); renderExpenseRows(); }
  function removeExpenseRow(idx) {
  state.draftExpenses.splice(idx, 1);
@@ -1165,7 +1253,6 @@
  state.draftExpenses[idx][field] = field === "amount" ? sanitizeAmount(value) : value;
  recalculateShiftLive();
  }
-
  function renderExpenseRows() {
  document.getElementById("expenseRowsContainer").innerHTML = state.draftExpenses.map((e, i) => `
  <div class="flex items-center gap-2">
@@ -1177,11 +1264,7 @@
  }
 
  function recalculateShiftLive() {
- const t = computeShiftTotals({
- mpesaIncome: document.getElementById("shiftMpesa").value,
- cashIncome: document.getElementById("shiftCash").value,
- expenses: state.draftExpenses
- });
+ const t = computeShiftTotals({ mpesaIncome: document.getElementById("shiftMpesa").value, cashIncome: document.getElementById("shiftCash").value, expenses: state.draftExpenses });
  document.getElementById("summaryMpesa").textContent = formatKES(t.mpesaIncome);
  document.getElementById("summaryCash").textContent = formatKES(t.cashIncome);
  document.getElementById("summaryNetIncome").textContent = formatKES(t.netIncome);
@@ -1258,7 +1341,7 @@
  if (!mine.length) { el.innerHTML = `<div class="col-span-full bg-white rounded-2xl border p-8 text-center text-sm text-slate-500">No shifts yet.</div>`; return; }
  el.innerHTML = mine.map((s) => {
  const t = computeShiftTotals(s);
- return `<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+ return `<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 card-lift">
  <div class="flex justify-between">
  <div><span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">${escapeHtml(s.shiftType)}</span>
  <h3 class="text-base font-extrabold text-slate-900 mt-1">${escapeHtml(s.date)} (${getDayName(s.date)})</h3></div>
@@ -1347,13 +1430,14 @@
  dailyAudit: ["bTabDailyAudit", "bossPanelDailyAudit"],
  weeklyNightCol: ["bTabWeeklyNight", "bossPanelWeeklyNightCol"],
  analytics: ["bTabAnalytics", "bossPanelAnalytics"],
+ storage: ["bTabStorage", "bossPanelStorage"],
  handover: ["bTabHandover", "bossPanelHandover"],
  staffMgmt: ["bTabStaff", "bossPanelStaff"],
  inbox: ["bTabInbox", "bossPanelInbox"],
  security: ["bTabSecurity", "bossPanelSecurity"]
  };
  Object.entries(map).forEach(([k, [b, p]]) => {
- document.getElementById(b).className = k === tab ? "px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition bg-slate-900 text-white" : "px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition text-slate-600 hover:bg-slate-100";
+ document.getElementById(b).className = k === tab ? "px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 bg-slate-900 text-white" : "px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 text-slate-600 hover:bg-slate-100";
  document.getElementById(p).classList.toggle("hidden", k !== tab);
  });
  refreshActiveViews();
@@ -1375,10 +1459,10 @@
  filtered.forEach((s) => { const t = computeShiftTotals(s); sm += t.mpesaIncome; sc += t.netCashDrawer; se += t.totalExpenses; ss += t.totalSales; });
 
  document.getElementById("bossDailySummaryStrip").innerHTML = `
- <div class="bg-white p-4 rounded-2xl border"><span class="text-[11px] font-bold uppercase text-slate-400">M-Pesa (321668)</span><p class="money-val text-lg font-extrabold text-emerald-700 mt-1">${formatKES(sm)}</p></div>
- <div class="bg-white p-4 rounded-2xl border"><span class="text-[11px] font-bold uppercase text-slate-400">Cash Handed In</span><p class="money-val text-lg font-extrabold text-amber-700 mt-1">${formatKES(sc)}</p></div>
- <div class="bg-white p-4 rounded-2xl border"><span class="text-[11px] font-bold uppercase text-slate-400">Shift Expenses</span><p class="money-val text-lg font-extrabold text-rose-700 mt-1">${formatKES(se)}</p></div>
- <div class="bg-slate-900 text-white p-4 rounded-2xl"><span class="text-[11px] font-bold uppercase text-amber-400">Gross Sales</span><p class="money-val text-lg font-extrabold mt-1">${formatKES(ss)}</p></div>`;
+ <div class="bg-white p-4 rounded-2xl border card-lift"><span class="text-[11px] font-bold uppercase text-slate-400">M-Pesa (321668)</span><p class="money-val text-lg font-extrabold text-emerald-700 mt-1">${formatKES(sm)}</p></div>
+ <div class="bg-white p-4 rounded-2xl border card-lift"><span class="text-[11px] font-bold uppercase text-slate-400">Cash Handed In</span><p class="money-val text-lg font-extrabold text-amber-700 mt-1">${formatKES(sc)}</p></div>
+ <div class="bg-white p-4 rounded-2xl border card-lift"><span class="text-[11px] font-bold uppercase text-slate-400">Shift Expenses</span><p class="money-val text-lg font-extrabold text-rose-700 mt-1">${formatKES(se)}</p></div>
+ <div class="bg-slate-900 text-white p-4 rounded-2xl card-lift"><span class="text-[11px] font-bold uppercase text-amber-400">Gross Sales</span><p class="money-val text-lg font-extrabold mt-1">${formatKES(ss)}</p></div>`;
 
  const el = document.getElementById("bossShiftCardsList");
  if (!filtered.length) { el.innerHTML = `<div class="bg-white rounded-2xl border p-10 text-center text-sm text-slate-500">No records match filter.</div>`; return; }
@@ -1386,7 +1470,7 @@
  el.innerHTML = filtered.map((s) => {
  const t = computeShiftTotals(s);
  const expHtml = (s.expenses && s.expenses.length) ? s.expenses.map((e) => `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-800 border border-rose-200 text-[11px]">${escapeHtml(e.item)}: <strong class="money-val">${formatKES(e.amount)}</strong></span>`).join(" ") : `<span class="text-xs text-slate-400">No expenses</span>`;
- return `<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+ return `<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 card-lift">
  <div class="flex flex-wrap justify-between gap-2 border-b pb-3">
  <div>
  <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${s.shiftType === "Night Shift" ? "bg-indigo-900 text-amber-300" : "bg-amber-100 text-amber-900"}">${escapeHtml(s.shiftType)}</span>
@@ -1408,6 +1492,50 @@
  <div class="flex flex-wrap justify-between gap-2 text-xs"><div>${expHtml}</div>${s.notes ? `<span class="italic text-slate-500">"${escapeHtml(s.notes)}"</span>` : ""}</div>
  </div>`;
  }).join("");
+ }
+
+ // NEW: Storage & Archives View
+ function renderBossStorage() {
+ const photos = state.shifts.filter((s) => !!s.receiptPhoto);
+ const expiredPhotos = photos.filter((s) => daysAgoFromToday(s.date) >= 30).length;
+ const expiredRecords = state.shifts.filter((s) => daysAgoFromToday(s.date) >= 365).length;
+
+ document.getElementById("storageSummaryKpis").innerHTML = `
+ <div class="bg-white p-4 rounded-2xl border card-lift"><span class="text-[11px] font-bold uppercase text-violet-700">Saved Receipt Photos</span><p class="text-xl font-extrabold text-slate-900 mt-1">${photos.length} photo(s)</p><p class="text-[11px] text-slate-500 mt-0.5">${expiredPhotos} past 30-day limit</p></div>
+ <div class="bg-white p-4 rounded-2xl border card-lift"><span class="text-[11px] font-bold uppercase text-sky-700">Archived Shift Records</span><p class="text-xl font-extrabold text-slate-900 mt-1">${state.shifts.length} record(s)</p><p class="text-[11px] text-slate-500 mt-0.5">${expiredRecords} past 365-day limit</p></div>
+ <div class="bg-slate-900 text-white p-4 rounded-2xl card-lift"><span class="text-[11px] font-bold uppercase text-amber-400">Retention Policy</span><p class="text-sm font-extrabold mt-1">Photos: 30d • Data: 1 Yr</p><p class="text-[11px] text-slate-400 mt-0.5">All deletions require your click</p></div>`;
+
+ const gallery = document.getElementById("storagePhotoGallery");
+ gallery.innerHTML = photos.length ? photos.map((s) => {
+ const age = daysAgoFromToday(s.date);
+ const daysLeft = Math.max(0, 30 - age);
+ const isExpired = age >= 30;
+ return `<div onclick="openReceiptModal('${escapeHtml(s.id)}')" class="cursor-pointer bg-slate-50 rounded-xl border border-slate-200 overflow-hidden card-lift">
+ <div class="h-36 bg-slate-900 overflow-hidden relative">
+ <img src="${s.receiptPhoto}" alt="Receipt" class="w-full h-full object-cover" />
+ <span class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${isExpired ? "bg-rose-600 text-white" : "bg-emerald-600 text-white"}">${isExpired ? "Expired (30d+)" : `${daysLeft}d left`}</span>
+ </div>
+ <div class="p-2.5 text-xs">
+ <strong class="text-slate-900 block">${escapeHtml(s.date)}</strong>
+ <span class="text-slate-500">${escapeHtml(s.staffName)} • ${escapeHtml(s.shiftType)}</span>
+ </div>
+ </div>`;
+ }).join("") : `<div class="col-span-full py-10 text-center text-xs text-slate-400">No wholesale receipt photos uploaded yet.</div>`;
+
+ document.getElementById("storageDataArchiveBody").innerHTML = state.shifts.length ? state.shifts.map((s) => {
+ const t = computeShiftTotals(s);
+ const age = daysAgoFromToday(s.date);
+ const isExp = age >= 365;
+ return `<tr class="hover:bg-slate-50">
+ <td class="py-2.5 px-4 font-bold">${escapeHtml(s.date)}</td>
+ <td class="py-2.5 px-4">${escapeHtml(s.shiftType)}</td>
+ <td class="py-2.5 px-4">${escapeHtml(s.staffName)}</td>
+ <td class="money-val py-2.5 px-4 text-right text-emerald-700">${formatKES(t.mpesaIncome)}</td>
+ <td class="money-val py-2.5 px-4 text-right text-amber-800">${formatKES(t.netCashDrawer)}</td>
+ <td class="money-val py-2.5 px-4 text-right text-rose-700">${formatKES(t.totalExpenses)}</td>
+ <td class="py-2.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isExp ? "bg-rose-100 text-rose-800" : "bg-sky-100 text-sky-800"}">${age}d / 365d</span></td>
+ </tr>`;
+ }).join("") : `<tr><td colspan="7" class="py-8 text-center text-slate-400">No records in storage yet.</td></tr>`;
  }
 
  async function toggleVerifyShiftBook(id) {
@@ -1436,44 +1564,29 @@
  });
  }
 
- // Morning Cash Handover Tracker
  function renderBossHandover() {
  let received = 0, pending = 0, countPending = 0;
- state.shifts.forEach((s) => {
- const t = computeShiftTotals(s);
- if (s.bossReceivedCash) received += t.netCashDrawer;
- else { pending += t.netCashDrawer; countPending++; }
- });
+ state.shifts.forEach((s) => { const t = computeShiftTotals(s); if (s.bossReceivedCash) received += t.netCashDrawer; else { pending += t.netCashDrawer; countPending++; } });
  document.getElementById("handoverKpis").innerHTML = `
  <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200"><span class="text-[11px] font-bold uppercase text-emerald-800">Total Cash Received by Boss</span><p class="money-val text-xl font-extrabold text-emerald-950 mt-1">${formatKES(received)}</p></div>
  <div class="p-4 rounded-xl bg-amber-50 border border-amber-200"><span class="text-[11px] font-bold uppercase text-amber-800">Pending Morning Handover</span><p class="money-val text-xl font-extrabold text-amber-950 mt-1">${formatKES(pending)}</p></div>
  <div class="p-4 rounded-xl bg-slate-900 text-white"><span class="text-[11px] font-bold uppercase text-amber-400">Shifts Pending Collection</span><p class="text-xl font-extrabold mt-1">${countPending} shift(s)</p></div>`;
-
  document.getElementById("handoverTableBody").innerHTML = state.shifts.length ? state.shifts.map((s) => {
  const t = computeShiftTotals(s);
- return `<tr class="hover:bg-slate-50">
- <td class="py-3 px-4 font-bold">${escapeHtml(s.date)}</td>
- <td class="py-3 px-4">${escapeHtml(s.shiftType)}</td>
- <td class="py-3 px-4">${escapeHtml(s.staffName)}</td>
- <td class="money-val py-3 px-4 text-right font-extrabold text-amber-800">${formatKES(t.netCashDrawer)}</td>
- <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${s.bossReceivedCash ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${s.bossReceivedCash ? "Received" : "Pending"}</span></td>
- <td class="py-3 px-4 text-right"><button onclick="toggleBossReceivedCash('${escapeHtml(s.id)}')" type="button" class="px-3 py-1 rounded-lg text-[11px] font-bold ${s.bossReceivedCash ? "bg-slate-200 text-slate-700" : "bg-emerald-600 text-white"}">${s.bossReceivedCash ? "Undo" : "Mark Received"}</button></td>
- </tr>`;
+ return `<tr class="hover:bg-slate-50"><td class="py-3 px-4 font-bold">${escapeHtml(s.date)}</td><td class="py-3 px-4">${escapeHtml(s.shiftType)}</td><td class="py-3 px-4">${escapeHtml(s.staffName)}</td><td class="money-val py-3 px-4 text-right font-extrabold text-amber-800">${formatKES(t.netCashDrawer)}</td><td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${s.bossReceivedCash ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${s.bossReceivedCash ? "Received" : "Pending"}</span></td><td class="py-3 px-4 text-right"><button onclick="toggleBossReceivedCash('${escapeHtml(s.id)}')" type="button" class="px-3 py-1 rounded-lg text-[11px] font-bold ${s.bossReceivedCash ? "bg-slate-200 text-slate-700" : "bg-emerald-600 text-white"}">${s.bossReceivedCash ? "Undo" : "Mark Received"}</button></td></tr>`;
  }).join("") : `<tr><td colspan="6" class="py-8 text-center text-slate-400">No shifts recorded yet.</td></tr>`;
  }
 
  async function toggleBossReceivedCash(id) {
  const s = state.shifts.find((x) => x.id === id);
  if (!s) return;
- s.bossReceivedCash = !s.bossReceivedCash;
- s.bossReceivedAt = s.bossReceivedCash ? new Date().toISOString() : "";
+ s.bossReceivedCash = !s.bossReceivedCash; s.bossReceivedAt = s.bossReceivedCash ? new Date().toISOString() : "";
  saveLocalBackup();
  if (db && isCloudConnected) { try { await updateDoc(doc(db, "shifts", id), { bossReceivedCash: s.bossReceivedCash, bossReceivedAt: s.bossReceivedAt }); } catch (_) {} }
  await writeAuditLog("MORNING_CASH_HANDOVER", "Boss / Owner", `${s.bossReceivedCash ? "Confirmed receipt of" : "Reverted receipt of"} morning cash for ${s.date} (${s.staffName}).`);
  refreshActiveViews();
  }
 
- // Boss Weekly Night Shifts
  function stepBossNightWeek(d) {
  const p = document.getElementById("bossWeekPicker");
  p.value = addDaysToYMD(p.value || getMondayOfWeek(getTodayEAT()), d);
@@ -1498,27 +1611,46 @@
  }).join("") : `<tr><td colspan="9" class="py-8 text-center text-slate-500">No Night Shifts for this week.</td></tr>`;
  }
 
- // Upgraded Analytics, Charts, Lowest Nights & Negative Outcomes
+ function setMonthlyChartMode(mode) {
+ state.monthlyChartMode = mode;
+ const ids = { all: "mChartBtnAll", mpesa: "mChartBtnMpesa", expenses: "mChartBtnExpenses", cash: "mChartBtnCash" };
+ Object.entries(ids).forEach(([k, id]) => {
+ const btn = document.getElementById(id);
+ if (btn) btn.className = k === mode ? "px-3 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 text-white" : "px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900";
+ });
+ renderBossAnalytics();
+ }
+
+ function getPrevMonthStr(ym) {
+ const [y, m] = ym.split("-").map(Number);
+ const dt = new Date(y, m - 2, 1);
+ return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
+ }
+
  function renderBossAnalytics() {
  let totalMpesa = 0, totalCash = 0, totalExp = 0, totalGross = 0;
- const byStaff = {};
- const nightShifts = [];
+ const byStaff = {}, byMonth = {}, nightShifts = [], weekNeg = {};
  const monday = getMondayOfWeek(getTodayEAT());
- const weekNeg = {};
 
  state.shifts.forEach((s) => {
  const t = computeShiftTotals(s);
  totalMpesa += t.mpesaIncome; totalCash += t.netCashDrawer; totalExp += t.totalExpenses; totalGross += t.totalSales;
+
+ const mk = (s.date || "").slice(0, 7) || "Unknown";
+ if (!byMonth[mk]) byMonth[mk] = { mpesa: 0, cash: 0, exp: 0, gross: 0, profit: 0 };
+ byMonth[mk].mpesa += t.mpesaIncome;
+ byMonth[mk].cash += t.netCashDrawer;
+ byMonth[mk].exp += t.totalExpenses;
+ byMonth[mk].gross += t.totalSales;
+ byMonth[mk].profit = (byMonth[mk].mpesa + byMonth[mk].cash) - byMonth[mk].exp;
+
  const k = s.staffName || "Unknown";
  if (!byStaff[k]) byStaff[k] = { name: k, count: 0, mpesa: 0, cash: 0, exp: 0, gross: 0 };
  byStaff[k].count++; byStaff[k].mpesa += t.mpesaIncome; byStaff[k].cash += t.netCashDrawer; byStaff[k].exp += t.totalExpenses; byStaff[k].gross += t.totalSales;
  if (s.shiftType === "Night Shift") nightShifts.push({ s, t });
 
- // Weekly negative outcome scoring
  if (s.date >= monday) {
- if (!weekNeg[k]) weekNeg[k] = { name: k, unverified: 0, highExpShifts: 0, pendingHandover: 0, totalSales: 0, totalExp: 0 };
- weekNeg[k].totalSales += t.totalSales;
- weekNeg[k].totalExp += t.totalExpenses;
+ if (!weekNeg[k]) weekNeg[k] = { name: k, unverified: 0, highExpShifts: 0, pendingHandover: 0 };
  if (!s.bookVerified) weekNeg[k].unverified++;
  if (!s.bossReceivedCash) weekNeg[k].pendingHandover++;
  if (t.totalSales > 0 && (t.totalExpenses / t.totalSales) > 0.25) weekNeg[k].highExpShifts++;
@@ -1526,48 +1658,80 @@
  });
 
  document.getElementById("bossAllTimeKpis").innerHTML = `
- <div class="bg-white p-4 rounded-2xl border"><span class="text-[11px] font-bold uppercase text-slate-400">Cumulative M-Pesa</span><p class="money-val text-lg font-extrabold text-emerald-700 mt-1">${formatKES(totalMpesa)}</p></div>
- <div class="bg-white p-4 rounded-2xl border"><span class="text-[11px] font-bold uppercase text-slate-400">Cumulative Cash</span><p class="money-val text-lg font-extrabold text-amber-700 mt-1">${formatKES(totalCash)}</p></div>
- <div class="bg-white p-4 rounded-2xl border"><span class="text-[11px] font-bold uppercase text-slate-400">Cumulative Expenses</span><p class="money-val text-lg font-extrabold text-rose-700 mt-1">${formatKES(totalExp)}</p></div>
- <div class="bg-slate-900 text-white p-4 rounded-2xl"><span class="text-[11px] font-bold uppercase text-amber-400">Cumulative Gross Sales</span><p class="money-val text-lg font-extrabold mt-1">${formatKES(totalGross)}</p></div>`;
+ <div class="bg-white p-4 rounded-2xl border card-lift"><span class="text-[11px] font-bold uppercase text-slate-400">Cumulative M-Pesa</span><p class="money-val text-lg font-extrabold text-emerald-700 mt-1">${formatKES(totalMpesa)}</p></div>
+ <div class="bg-white p-4 rounded-2xl border card-lift"><span class="text-[11px] font-bold uppercase text-slate-400">Cumulative Cash</span><p class="money-val text-lg font-extrabold text-amber-700 mt-1">${formatKES(totalCash)}</p></div>
+ <div class="bg-white p-4 rounded-2xl border card-lift"><span class="text-[11px] font-bold uppercase text-slate-400">Cumulative Expenses</span><p class="money-val text-lg font-extrabold text-rose-700 mt-1">${formatKES(totalExp)}</p></div>
+ <div class="bg-slate-900 text-white p-4 rounded-2xl card-lift"><span class="text-[11px] font-bold uppercase text-amber-400">Cumulative Gross Sales</span><p class="money-val text-lg font-extrabold mt-1">${formatKES(totalGross)}</p></div>`;
 
- // Lowest Sales Nights
+ // Month profit selector & MoM comparison
+ const monthsSorted = Object.keys(byMonth).filter((m) => /^\d{4}-\d{2}$/.test(m)).sort();
+ const sel = document.getElementById("profitMonthSelect");
+ const currentYM = getTodayEAT().slice(0, 7);
+ if (!sel.options.length || Array.from(sel.options).map((o) => o.value).join(",") !== monthsSorted.join(",")) {
+ const opts = monthsSorted.length ? monthsSorted : [currentYM];
+ sel.innerHTML = opts.slice().reverse().map((m) => `<option value="${m}">${m}</option>`).join("");
+ }
+ const activeMonth = sel.value || currentYM;
+ const prevMonth = getPrevMonthStr(activeMonth);
+ const curData = byMonth[activeMonth] || { mpesa: 0, cash: 0, exp: 0, profit: 0 };
+ const prevData = byMonth[prevMonth] || { mpesa: 0, cash: 0, exp: 0, profit: 0 };
+ const diff = curData.profit - prevData.profit;
+ const pctChange = prevData.profit !== 0 ? Math.round((diff / Math.abs(prevData.profit)) * 100) : (curData.profit > 0 ? 100 : 0);
+
+ document.getElementById("monthProfitComparisonGrid").innerHTML = `
+ <div class="p-4 rounded-xl bg-slate-900 text-white">
+ <span class="text-[11px] font-bold uppercase text-amber-400">${escapeHtml(activeMonth)} Net Profit</span>
+ <p class="money-val text-xl font-extrabold mt-1">${formatKES(curData.profit)}</p>
+ <p class="text-[11px] text-slate-400 mt-1">Rev ${formatKES(curData.mpesa + curData.cash)} − Exp ${formatKES(curData.exp)}</p>
+ </div>
+ <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+ <span class="text-[11px] font-bold uppercase text-slate-500">${escapeHtml(prevMonth)} (Last Month)</span>
+ <p class="money-val text-xl font-extrabold text-slate-800 mt-1">${formatKES(prevData.profit)}</p>
+ <p class="text-[11px] text-slate-500 mt-1">Rev ${formatKES(prevData.mpesa + prevData.cash)} − Exp ${formatKES(prevData.exp)}</p>
+ </div>
+ <div class="p-4 rounded-xl ${diff >= 0 ? "bg-emerald-50 border border-emerald-200" : "bg-rose-50 border border-rose-200"}">
+ <span class="text-[11px] font-bold uppercase ${diff >= 0 ? "text-emerald-800" : "text-rose-800"}">Change vs. Last Month</span>
+ <p class="money-val text-xl font-extrabold ${diff >= 0 ? "text-emerald-950" : "text-rose-950"} mt-1">${diff >= 0 ? "+" : ""}${formatKES(diff)}</p>
+ <p class="text-[11px] font-bold ${diff >= 0 ? "text-emerald-700" : "text-rose-700"} mt-1">${diff >= 0 ? "▲" : "▼"} ${Math.abs(pctChange)}% MoM</p>
+ </div>`;
+
+ // Lowest Nights
  nightShifts.sort((a, b) => a.t.totalSales - b.t.totalSales);
- const lowestEl = document.getElementById("lowestNightsList");
- lowestEl.innerHTML = nightShifts.slice(0, 5).map(({ s, t }) => `
- <div class="py-2.5 flex items-center justify-between">
- <div><strong class="text-slate-900">${escapeHtml(s.date)} (${getDayName(s.date)})</strong> — <span class="text-slate-600">${escapeHtml(s.staffName)}</span></div>
- <span class="money-val font-extrabold text-rose-700">${formatKES(t.totalSales)}</span>
- </div>`).join("") || `<p class="py-4 text-slate-400">No night shifts logged yet.</p>`;
+ document.getElementById("lowestNightsList").innerHTML = nightShifts.slice(0, 5).map(({ s, t }) => `
+ <div class="py-2.5 flex items-center justify-between"><div><strong class="text-slate-900">${escapeHtml(s.date)} (${getDayName(s.date)})</strong> — <span class="text-slate-600">${escapeHtml(s.staffName)}</span></div><span class="money-val font-extrabold text-rose-700">${formatKES(t.totalSales)}</span></div>`).join("") || `<p class="py-4 text-slate-400">No night shifts logged yet.</p>`;
 
- // Weekly Negative Outcomes Watchlist
+ // Negative Outcomes
  const negRows = Object.values(weekNeg).map((r) => ({ ...r, score: r.unverified + r.highExpShifts * 2 + r.pendingHandover })).sort((a, b) => b.score - a.score);
  document.getElementById("negativeOutcomesList").innerHTML = negRows.length ? negRows.map((r) => `
- <div class="py-2.5 flex items-center justify-between gap-2">
- <div>
- <strong class="text-slate-900">${escapeHtml(r.name)}</strong>
- <p class="text-[11px] text-slate-500">Unverified: ${r.unverified} • High Exp (&gt;25%): ${r.highExpShifts} • Pending Cash: ${r.pendingHandover}</p>
- </div>
- <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.score >= 3 ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800"}">Risk Score: ${r.score}</span>
- </div>`).join("") : `<p class="py-4 text-slate-400">No shifts logged this week yet.</p>`;
+ <div class="py-2.5 flex items-center justify-between gap-2"><div><strong class="text-slate-900">${escapeHtml(r.name)}</strong><p class="text-[11px] text-slate-500">Unverified: ${r.unverified} • High Exp (&gt;25%): ${r.highExpShifts} • Pending Cash: ${r.pendingHandover}</p></div><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.score >= 3 ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800"}">Risk Score: ${r.score}</span></div>`).join("") : `<p class="py-4 text-slate-400">No shifts logged this week yet.</p>`;
 
- // Staff Table
  const rows = Object.values(byStaff).sort((a, b) => b.gross - a.gross);
  document.getElementById("bossStaffAnalyticsBody").innerHTML = rows.length ? rows.map((r) => {
  const pct = r.gross > 0 ? Math.round((r.exp / r.gross) * 100) : 0;
- return `<tr class="hover:bg-slate-50">
- <td class="py-3 px-4 font-bold">${escapeHtml(r.name)}</td>
- <td class="py-3 px-4 text-center">${r.count}</td>
- <td class="money-val py-3 px-4 text-right text-emerald-700">${formatKES(r.mpesa)}</td>
- <td class="money-val py-3 px-4 text-right text-amber-800 font-bold">${formatKES(r.cash)}</td>
- <td class="money-val py-3 px-4 text-right text-rose-700">${formatKES(r.exp)}</td>
- <td class="py-3 px-4 text-right font-bold ${pct > 25 ? "text-rose-600" : "text-slate-600"}">${pct}%</td>
- <td class="money-val py-3 px-4 text-right font-extrabold">${formatKES(r.gross)}</td>
- </tr>`;
+ return `<tr class="hover:bg-slate-50"><td class="py-3 px-4 font-bold">${escapeHtml(r.name)}</td><td class="py-3 px-4 text-center">${r.count}</td><td class="money-val py-3 px-4 text-right text-emerald-700">${formatKES(r.mpesa)}</td><td class="money-val py-3 px-4 text-right text-amber-800 font-bold">${formatKES(r.cash)}</td><td class="money-val py-3 px-4 text-right text-rose-700">${formatKES(r.exp)}</td><td class="py-3 px-4 text-right font-bold ${pct > 25 ? "text-rose-600" : "text-slate-600"}">${pct}%</td><td class="money-val py-3 px-4 text-right font-extrabold">${formatKES(r.gross)}</td></tr>`;
  }).join("") : `<tr><td colspan="7" class="py-6 text-center text-slate-500">No shift data yet.</td></tr>`;
 
- // Render Charts if Chart.js loaded and analytics panel visible
+ // Render Charts when Analytics Panel is Visible
  if (typeof Chart !== "undefined" && !document.getElementById("bossPanelAnalytics").classList.contains("hidden")) {
+ // Monthly Graph (4 Modes)
+ const mLabels = monthsSorted.length ? monthsSorted : [currentYM];
+ const datasetsAll = [
+ { label: "M-Pesa", data: mLabels.map((m) => (byMonth[m]?.mpesa || 0)), backgroundColor: "#059669", borderRadius: 6 },
+ { label: "Cash", data: mLabels.map((m) => (byMonth[m]?.cash || 0)), backgroundColor: "#d97706", borderRadius: 6 },
+ { label: "Expenses", data: mLabels.map((m) => (byMonth[m]?.exp || 0)), backgroundColor: "#e11d48", borderRadius: 6 }
+ ];
+ let activeDS = datasetsAll;
+ if (state.monthlyChartMode === "mpesa") activeDS = [datasetsAll[0]];
+ else if (state.monthlyChartMode === "cash") activeDS = [datasetsAll[1]];
+ else if (state.monthlyChartMode === "expenses") activeDS = [datasetsAll[2]];
+
+ if (monthlyChartInstance) monthlyChartInstance.destroy();
+ monthlyChartInstance = new Chart(document.getElementById("monthlyBreakdownChart"), {
+ type: "bar",
+ data: { labels: mLabels, datasets: activeDS },
+ options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+ });
+
  const byDate = {};
  state.shifts.forEach((s) => {
  const t = computeShiftTotals(s);
@@ -1578,28 +1742,22 @@
  if (salesTrendChartInstance) salesTrendChartInstance.destroy();
  salesTrendChartInstance = new Chart(document.getElementById("salesTrendChart"), {
  type: "line",
- data: {
- labels,
- datasets: [
+ data: { labels, datasets: [
  { label: "Gross Sales", data: labels.map((d) => byDate[d].gross), borderColor: "#0f172a", backgroundColor: "rgba(15,23,42,0.08)", fill: true, tension: 0.3 },
  { label: "M-Pesa", data: labels.map((d) => byDate[d].mpesa), borderColor: "#059669", tension: 0.3 },
  { label: "Cash Handed", data: labels.map((d) => byDate[d].cash), borderColor: "#d97706", tension: 0.3 }
- ]
- },
- options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { font: { size: 11 } } } } }
+ ]},
+ options: { responsive: true, maintainAspectRatio: false }
  });
 
  if (staffPerfChartInstance) staffPerfChartInstance.destroy();
  staffPerfChartInstance = new Chart(document.getElementById("staffPerfChart"), {
  type: "bar",
- data: {
- labels: rows.map((r) => r.name),
- datasets: [
+ data: { labels: rows.map((r) => r.name), datasets: [
  { label: "Gross Sales", data: rows.map((r) => r.gross), backgroundColor: "#0f172a", borderRadius: 6 },
  { label: "Expenses", data: rows.map((r) => r.exp), backgroundColor: "#e11d48", borderRadius: 6 }
- ]
- },
- options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { font: { size: 11 } } } } }
+ ]},
+ options: { responsive: true, maintainAspectRatio: false }
  });
  }
  }
@@ -1672,7 +1830,8 @@
  switchWorkerTab, updateShiftTimePreview, addExpenseRow, removeExpenseRow, updateExpenseField, recalculateShiftLive,
  confirmAndSubmitShift, sendSingleShiftWhatsApp, renderWorkerWeeklyNight, toggleWorkerWeeklySendBtn, sendWeeklyNightSummaryToBoss,
  handleLeaveSubmit, handleComplaintSubmit, handleReceiptFileChange, clearDraftReceipt, openReceiptModal, closeReceiptModal,
- toggleBossMoneyBlur, promptCleanupOldReceipts, switchBossTab, clearBossDateFilter, renderBossDailyAudit, toggleVerifyShiftBook,
+ toggleBossMoneyBlur, promptCleanupOldReceipts, promptCleanupExpiredPhotos30, promptCleanupExpiredRecords365,
+ setMonthlyChartMode, switchBossTab, clearBossDateFilter, renderBossDailyAudit, renderBossStorage, toggleVerifyShiftBook,
  promptDeleteShiftRecord, toggleBossReceivedCash, stepBossNightWeek, renderBossWeeklyNight, updateStaffStatus, decideLeave, resolveComplaint, handleAdminPasswordChange
  });
 
